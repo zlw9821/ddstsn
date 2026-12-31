@@ -1,6 +1,6 @@
-# Reproduce the RT-DoTS paper
+# Reproduce the RT-DoTS figures and experimental results
 
-## 1. Rebuild the nine shared figures and manuscripts
+## 1. Rebuild all nine figures from checked-in evidence
 
 The English and Chinese manuscripts share nine vector figures generated directly from checked-in evidence in `paper/evidence/`:
 
@@ -14,16 +14,10 @@ The English and Chinese manuscripts share nine vector figures generated directly
 8. `vehicle_frame_traces.pdf` (Figure 8, §5.3.1): SW-FR 100 Mb/s egress steering gate protection and dual-slope CBS credit recovery traces.
 9. `frer_reliable_interaction.pdf` (Figure 9, §5.3.2): four-switch symmetric FRER ring and FastDDS `RELIABLE`/`BEST_EFFORT` single-frame loss interaction.
 
-Run from the repository root with Python (`numpy` and `matplotlib` per `requirements-paper.txt` or via `uv`), XeLaTeX, and Biber:
+Run from the repository root with Python (`numpy` and `matplotlib` per `requirements-paper.txt` or via `uv`):
 
 ```sh
 uv run --with matplotlib --with numpy python3 tools/plot_all_active.py
-```
-
-To export and compile the standalone Elsevier `elsarticle` submission package (`pdflatex` + `bibtex`) in `paper/submission/jsa/`:
-
-```sh
-python3 tools/build_jsa_submission.py
 ```
 
 ## 2. Verify checked-in Chapter 5 evidence
@@ -94,6 +88,43 @@ python3 experiments/single_frame_best_effort/verify.py "$archive/best_effort"
 rm -rf "$work"
 ```
 
-## 3. Collecting fresh online co-simulation measurements
+## 3. Running online co-simulation experiments
 
-Fresh online measurements require a multi-core Linux host with OMNeT++ 6.4.0, INET 4.6.0 (`NetworkEmulationSupport` enabled plus `patches/`), FastDDS 3.3.0, Linux network namespaces, and TAP interfaces. Follow the exclusive physical-core layout, thermal-throttling verification, and IRQ isolation protocol in [experiments/backlog_repair/FORMAL_CORE_LAYOUT.md](../experiments/backlog_repair/FORMAL_CORE_LAYOUT.md).
+Fresh online measurements require a multi-core Linux host with OMNeT++ 6.4.0, INET 4.6.0 (`NetworkEmulationSupport` enabled plus the runtime patches in [patches/README.md](../patches/README.md)), FastDDS 3.3.0, Linux network namespaces, and TAP interfaces, placed in the sibling directory layout `dds_over_tsn/{ddstsn,inet,omnetpp}`.
+
+1. **Apply INET runtime patches and build INET, TSN models, and FastDDS endpoints**:
+
+   ```sh
+   source ../omnetpp/setenv
+   (cd ../inet && opp_featuretool enable -f NetworkEmulationSupport && make makefiles && make MODE=release -j"$(nproc)")
+   (cd tsn && ./regenerate_makefile.sh && make MODE=release -j"$(nproc)")
+   (cd dds && bash build.sh)
+   ```
+
+2. **Create the isolated publisher/subscriber Linux network namespaces and TAP interfaces**:
+
+   ```sh
+   sudo bash dds/setup.sh
+   ```
+
+3. **Run a TSN co-simulation configuration and live FastDDS endpoints** (in three terminals, or pinned to reserved physical cores following [experiments/backlog_repair/FORMAL_CORE_LAYOUT.md](../experiments/backlog_repair/FORMAL_CORE_LAYOUT.md)):
+
+   ```sh
+   ./tools/run_sim.sh HIL_FRER_TAS
+   ```
+
+   ```sh
+   (cd dds && sudo bash sub.sh)
+   ```
+
+   ```sh
+   (cd dds && sudo bash pub.sh)
+   ```
+
+4. **Generate the cross-layer per-message HTML latency report** after stopping the subscriber (`SIGINT`/`SIGTERM` exports `dds/latency_log.csv`):
+
+   ```sh
+   python3 tools/latency_report.py "$OUT" --deadline-ms ControlCmd=2 -o "$OUT/latency-report.html"
+   ```
+
+For formal benchmark campaigns matching Chapter 5, apply the exclusive physical-core cpuset partition (CPU 2 simulation thread, CPU 3 TAP I/O thread, CPU 4 publisher, CPU 5 subscriber, SMT siblings 8–11 idle), thermal-throttling counter checks, and IRQ isolation protocol documented in [experiments/backlog_repair/FORMAL_CORE_LAYOUT.md](../experiments/backlog_repair/FORMAL_CORE_LAYOUT.md).
