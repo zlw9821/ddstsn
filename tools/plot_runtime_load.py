@@ -19,9 +19,9 @@ EVID = ROOT / "evidence" / "sched_ablation_20261206"
 FIGURES = ROOT / "figures"
 
 ARM_STYLE = {
-    "inet":   ("INET 4.6.0",     ps.AMBER,  "o", "--", 4.4, "white"),
-    "ioonly": ("IO-Thread Only", ps.PURPLE, "^", "-.", 4.6, "white"),
-    "rtdots": ("RT-DoTS",        ps.BLUE,   "s", "-",  4.2, ps.BLUE),
+    "inet":   ("INET 4.6.0", ps.AMBER,  "o", "--", 4.4, "white"),
+    "ioonly": ("IO-Only",    ps.PURPLE, "^", "-.", 4.6, "white"),
+    "rtdots": ("RT-DoTS",    ps.BLUE,   "s", "-",  4.2, ps.BLUE),
 }
 
 
@@ -150,17 +150,17 @@ def draw_sweep_and_ablation() -> None:
     ax_r.set_xlabel("Background load and arrival pattern (msg/s)")
     ax_r.set_title("(b) Control P99 (post-burst / paced)", loc="left", pad=7, weight="bold")
 
-    # Unified top legend (2 clean rows or 4 crisp items)
+    # Unified single-row top legend aligned with Figure 5 naming
     handles = [
         Line2D([], [], color=ps.AMBER, marker="o", ls="--", ms=4.2, mfc="white", mec=ps.AMBER, lw=1.4, label="INET 4.6.0"),
-        Line2D([], [], color=ps.PURPLE, marker="^", ls="-.", ms=4.4, mfc="white", mec=ps.PURPLE, lw=1.4, label="IO-Only (no pre-dispatch handoff)"),
-        Line2D([], [], color=ps.BLUE, marker="s", ls="-", ms=4.0, mfc=ps.BLUE, mec=ps.BLUE, lw=1.4, label="RT-DoTS (full runtime)"),
+        Line2D([], [], color=ps.PURPLE, marker="^", ls="-.", ms=4.4, mfc="white", mec=ps.PURPLE, lw=1.4, label="IO-Only"),
+        Line2D([], [], color=ps.BLUE, marker="s", ls="-", ms=4.0, mfc=ps.BLUE, mec=ps.BLUE, lw=1.4, label="RT-DoTS"),
         Line2D([], [], color="none", marker="*", ms=7.2, mfc=ps.BLUE, mec=ps.INK, mew=0.6, label="Paced control (filled: RT-DoTS, open: INET)"),
     ]
     fig.legend(
-        handles=handles, loc="upper center", ncol=2,
-        bbox_to_anchor=(0.52, 1.01), columnspacing=1.8, handlelength=2.0,
-        fontsize=7.1, labelspacing=0.22,
+        handles=handles, loc="upper center", ncol=4,
+        bbox_to_anchor=(0.52, 0.99), columnspacing=1.5, handlelength=2.0,
+        fontsize=7.1,
     )
 
     ps.save(fig, FIGURES, "runtime_load_sweep", "en")

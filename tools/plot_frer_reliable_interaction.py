@@ -121,22 +121,21 @@ def _draw_topology(ax) -> None:
     ax.text(47, 44, "1 Gb/s", ha="center", va="bottom", fontsize=6.3, color=ps.DARK_GREY)
     ax.text(245, 44, "1 Gb/s", ha="center", va="bottom", fontsize=6.3, color=ps.DARK_GREY)
 
-    # Compact specification & legend block on the right
+    # Compact path legend & flow parameters on the right
     lx = 296
-    ax.plot([lx - 7, lx - 7], [22, 82], color=ps.LIGHT_GREY, lw=0.75)
+    ax.plot([lx - 7, lx - 7], [24, 78], color=ps.LIGHT_GREY, lw=0.75)
 
-    ax.plot([lx, lx + 16], [31, 31], color=ps.AMBER, ls=(0, (3.2, 1.6)), lw=1.25)
-    ax.scatter([lx + 8], [31], marker="X", s=20, facecolor=ps.VERMILION, edgecolor=ps.VERMILION_DARK, lw=0.5, zorder=5)
-    ax.text(lx + 21, 31, "Path A: single-path & FRER (4 faults/run)", ha="left", va="center", fontsize=6.6, color=ps.INK)
+    ax.plot([lx, lx + 16], [34, 34], color=ps.AMBER, ls=(0, (3.2, 1.6)), lw=1.25)
+    ax.scatter([lx + 8], [34], marker="X", s=20, facecolor=ps.VERMILION, edgecolor=ps.VERMILION_DARK, lw=0.5, zorder=5)
+    ax.text(lx + 21, 34, "Path A: single-path & FRER (4 faults/run)", ha="left", va="center", fontsize=6.6, color=ps.INK)
 
-    ax.plot([lx, lx + 16], [48, 48], color=ps.BLUE, ls="-", lw=1.25)
-    ax.text(lx + 21, 48, "Path B: FRER parallel copy (no fault)", ha="left", va="center", fontsize=6.6, color=ps.INK)
+    ax.plot([lx, lx + 16], [51, 51], color=ps.BLUE, ls="-", lw=1.25)
+    ax.text(lx + 21, 51, "Path B: FRER parallel copy (no fault)", ha="left", va="center", fontsize=6.6, color=ps.INK)
 
     ax.text(
         lx, 68,
-        "Control: 5 ms period · 2 ms deadline · 5 ms HB\n"
-        "All links 1 Gb/s · 8×20 s runs · 32 faults + 32 refs",
-        ha="left", va="center", fontsize=6.4, color=ps.DARK_GREY, linespacing=1.35,
+        "Control flow: 5 ms period · 2 ms deadline · 5 ms HB",
+        ha="left", va="center", fontsize=6.4, color=ps.DARK_GREY,
     )
 
 
