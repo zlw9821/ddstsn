@@ -1,0 +1,71 @@
+Cooling reliable 2513801_OneLoss_try1 180s
+Thermal retry reliable 2513801_OneLoss_try1
+Cooling reliable 2513801_OneLoss_try2 360s
+Completed reliable 2513801_OneLoss_try2
+Cooling reliable 2513801_TwoLoss_try1 180s
+Completed reliable 2513801_TwoLoss_try1
+Cooling reliable 2513802_TwoLoss_try1 180s
+Completed reliable 2513802_TwoLoss_try1
+Cooling reliable 2513802_OneLoss_try1 180s
+Completed reliable 2513802_OneLoss_try1
+Cooling reliable 2513803_TwoLoss_try1 180s
+Completed reliable 2513803_TwoLoss_try1
+Cooling reliable 2513803_OneLoss_try1 180s
+Completed reliable 2513803_OneLoss_try1
+Cooling reliable 2513804_OneLoss_try1 180s
+Completed reliable 2513804_OneLoss_try1
+Cooling reliable 2513804_TwoLoss_try1 180s
+Completed reliable 2513804_TwoLoss_try1
+Cooling reliable 2513805_OneLoss_try1 180s
+Completed reliable 2513805_OneLoss_try1
+Cooling reliable 2513805_TwoLoss_try1 180s
+Completed reliable 2513805_TwoLoss_try1
+Cooling reliable 2513806_TwoLoss_try1 180s
+Completed reliable 2513806_TwoLoss_try1
+Cooling reliable 2513806_OneLoss_try1 180s
+Thermal retry reliable 2513806_OneLoss_try1
+Cooling reliable 2513806_OneLoss_try2 360s
+Completed reliable 2513806_OneLoss_try2
+Cooling reliable 2513807_TwoLoss_try1 180s
+Completed reliable 2513807_TwoLoss_try1
+Cooling reliable 2513807_OneLoss_try1 180s
+Completed reliable 2513807_OneLoss_try1
+Cooling reliable 2513808_OneLoss_try1 180s
+Completed reliable 2513808_OneLoss_try1
+Cooling reliable 2513808_TwoLoss_try1 180s
+Completed reliable 2513808_TwoLoss_try1
+Finished measurements reliable
+Cooling best_effort 2514001_OneLoss_try1 180s
+Completed best_effort 2514001_OneLoss_try1
+Cooling best_effort 2514001_TwoLoss_try1 180s
+Completed best_effort 2514001_TwoLoss_try1
+Cooling best_effort 2514002_TwoLoss_try1 180s
+Completed best_effort 2514002_TwoLoss_try1
+Cooling best_effort 2514002_OneLoss_try1 180s
+Completed best_effort 2514002_OneLoss_try1
+Cooling best_effort 2514003_TwoLoss_try1 180s
+Completed best_effort 2514003_TwoLoss_try1
+Cooling best_effort 2514003_OneLoss_try1 180s
+Completed best_effort 2514003_OneLoss_try1
+Cooling best_effort 2514004_OneLoss_try1 180s
+Completed best_effort 2514004_OneLoss_try1
+Cooling best_effort 2514004_TwoLoss_try1 180s
+Completed best_effort 2514004_TwoLoss_try1
+Cooling best_effort 2514005_OneLoss_try1 180s
+Completed best_effort 2514005_OneLoss_try1
+Cooling best_effort 2514005_TwoLoss_try1 180s
+Completed best_effort 2514005_TwoLoss_try1
+Cooling best_effort 2514006_TwoLoss_try1 180s
+Completed best_effort 2514006_TwoLoss_try1
+Cooling best_effort 2514006_OneLoss_try1 180s
+Completed best_effort 2514006_OneLoss_try1
+Cooling best_effort 2514007_TwoLoss_try1 180s
+Completed best_effort 2514007_TwoLoss_try1
+Cooling best_effort 2514007_OneLoss_try1 180s
+Completed best_effort 2514007_OneLoss_try1
+Cooling best_effort 2514008_OneLoss_try1 180s
+Completed best_effort 2514008_OneLoss_try1
+Cooling best_effort 2514008_TwoLoss_try1 180s
+Completed best_effort 2514008_TwoLoss_try1
+Finished measurements best_effort
+All 32 measurements completed

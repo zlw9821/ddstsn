@@ -1,0 +1,4 @@
+{
+  "minimum_idle_s": 180,
+  "start_limit_mC": 53000
+}

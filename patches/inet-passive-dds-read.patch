@@ -1,0 +1,205 @@
+--- a/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.h
++++ b/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.h
+@@ -42,8 +42,18 @@
+         int64_t sourceToReadNs;
+         int64_t readDoneNs;
+     };
++    struct DdsReadSample {
++        uint32_t sequence;
++        uint64_t sendNs;
++        int64_t sourceToReadNs;
++        int64_t readDoneNs;
++    };
+     std::string probeCsvPath;
+     std::vector<ProbeSample> probeSamples;
++    std::string ddsReadCsvPath;
++    std::vector<DdsReadSample> ddsReadSamples;
++    std::atomic<uint64_t> ddsControlCandidates{0};
++    std::atomic<uint64_t> ddsControlParseFailures{0};
+ 
+     // state
+     PacketPrinter packetPrinter;
+@@ -63,6 +73,7 @@
+     // pre-read by the I/O thread). Runs on the sim thread. Returns true if sent.
+     virtual bool buildAndSend(const uint8_t *buffer, int nread);
+     virtual bool observeProbe(const uint8_t *buffer, int nread, int64_t readDoneNs);
++    virtual bool observeDdsRead(const uint8_t *buffer, int nread, int64_t readDoneNs);
+     virtual void observeIoReadFrame(int fd, const uint8_t *data, int len, bool dropped) override;
+ 
+   public:
+--- a/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.cc
++++ b/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.cc
+@@ -72,6 +72,28 @@
+     return destinationPort - 7501;
+ }
+ 
++static inline uint16_t read16(const uint8_t *data, bool littleEndian)
++{
++    return littleEndian ? (uint16_t)data[0] | ((uint16_t)data[1] << 8)
++                        : ((uint16_t)data[0] << 8) | (uint16_t)data[1];
++}
++
++static inline uint32_t read32(const uint8_t *data, bool littleEndian)
++{
++    if (littleEndian)
++        return (uint32_t)data[0] | ((uint32_t)data[1] << 8) |
++               ((uint32_t)data[2] << 16) | ((uint32_t)data[3] << 24);
++    return ((uint32_t)data[0] << 24) | ((uint32_t)data[1] << 16) |
++           ((uint32_t)data[2] << 8) | (uint32_t)data[3];
++}
++
++static inline uint64_t read64(const uint8_t *data, bool littleEndian)
++{
++    if (littleEndian)
++        return (uint64_t)read32(data, true) | ((uint64_t)read32(data + 4, true) << 32);
++    return ((uint64_t)read32(data, false) << 32) | (uint64_t)read32(data + 4, false);
++}
++
+ Define_Module(ExtEthernetTapDevice);
+ 
+ ExtEthernetTapDevice::~ExtEthernetTapDevice()
+@@ -95,6 +117,10 @@
+             probeCsvPath = path;
+         if (!probeCsvPath.empty())
+             probeSamples.reserve(100000);
++        if (const char *path = getenv("INET_TAP_DDS_CSV"))
++            ddsReadCsvPath = path;
++        if (!ddsReadCsvPath.empty())
++            ddsReadSamples.reserve(100000);
+         WATCH(fd);
+         WATCH(numSent);
+         WATCH(numReceived);
+@@ -186,6 +212,29 @@
+             }
+         }
+     }
++    if (!ddsReadSamples.empty()) {
++        int64_t sumNs = 0;
++        int64_t maxNs = 0;
++        for (const auto& sample : ddsReadSamples) {
++            sumNs += sample.sourceToReadNs;
++            maxNs = std::max(maxNs, sample.sourceToReadNs);
++        }
++        fprintf(stderr, "[TAP-DDS-READ] device=%s samples=%zu candidates=%llu parse_fail=%llu "
++                "publisher_stamp_to_read_mean_us=%.1f publisher_stamp_to_read_max_us=%.1f\n",
++                device.c_str(), ddsReadSamples.size(),
++                (unsigned long long)ddsControlCandidates.load(std::memory_order_relaxed),
++                (unsigned long long)ddsControlParseFailures.load(std::memory_order_relaxed),
++                sumNs / (double)ddsReadSamples.size() / 1000.0, maxNs / 1000.0);
++        std::ofstream output(ddsReadCsvPath);
++        if (!output)
++            fprintf(stderr, "[TAP-DDS-READ] cannot open CSV: %s\n", ddsReadCsvPath.c_str());
++        else {
++            output << "seq,send_ns,publisher_stamp_to_read_ns,read_done_ns\n";
++            for (const auto& sample : ddsReadSamples)
++                output << sample.sequence << ',' << sample.sendNs << ','
++                       << sample.sourceToReadNs << ',' << sample.readDoneNs << '\n';
++        }
++    }
+     closeTap();
+ }
+ 
+@@ -286,6 +335,84 @@
+     return true;
+ }
+ 
++bool ExtEthernetTapDevice::observeDdsRead(const uint8_t *buffer, int nread, int64_t readDoneNs)
++{
++    // Passive measurement of the existing 1 kHz ControlCmd DATA flow. It adds no
++    // packets: the publisher timestamp and sequence are decoded from TsnPayload.
++    if (ddsReadCsvPath.empty() || nread <= 4 + 14 + 20 + 8 + 20)
++        return false;
++    const uint8_t *frame = buffer + 4;
++    const size_t frameLength = nread - 4;
++    uint16_t etherType;
++    memcpy(&etherType, frame + 12, sizeof(etherType));
++    etherType = ntohs(etherType);
++    size_t networkOffset = 14;
++    while (etherType == 0x8100 || etherType == 0x88a8) {
++        if (frameLength < networkOffset + 4)
++            return false;
++        memcpy(&etherType, frame + networkOffset + 2, sizeof(etherType));
++        etherType = ntohs(etherType);
++        networkOffset += 4;
++    }
++    if (etherType != 0x0800 || frameLength < networkOffset + 20)
++        return false;
++    const uint8_t *ip = frame + networkOffset;
++    const size_t ipHeaderLength = (ip[0] & 0x0f) * 4;
++    if ((ip[0] >> 4) != 4 || ipHeaderLength < 20 || ip[9] != IPPROTO_UDP ||
++        frameLength < networkOffset + ipHeaderLength + 8)
++        return false;
++    // Skip non-initial IPv4 fragments. ControlCmd is intentionally unfragmented.
++    uint16_t fragmentField;
++    memcpy(&fragmentField, ip + 6, sizeof(fragmentField));
++    if ((ntohs(fragmentField) & 0x1fff) != 0)
++        return false;
++    const uint8_t *udp = ip + ipHeaderLength;
++    uint16_t destinationPort;
++    memcpy(&destinationPort, udp + 2, sizeof(destinationPort));
++    if (ntohs(destinationPort) != 7501)
++        return false;
++    ddsControlCandidates.fetch_add(1, std::memory_order_relaxed);
++
++    const uint8_t *rtps = udp + 8;
++    const size_t rtpsLength = frameLength - networkOffset - ipHeaderLength - 8;
++    if (rtpsLength < 20 || memcmp(rtps, "RTPS", 4) != 0) {
++        ddsControlParseFailures.fetch_add(1, std::memory_order_relaxed);
++        return false;
++    }
++    size_t offset = 20;
++    while (offset + 4 <= rtpsLength) {
++        const uint8_t id = rtps[offset];
++        const uint8_t flags = rtps[offset + 1];
++        const bool littleEndian = (flags & 0x01) != 0;
++        const uint16_t declaredLength = read16(rtps + offset + 2, littleEndian);
++        const size_t bodyLength = declaredLength == 0 ? rtpsLength - offset - 4 : declaredLength;
++        if (offset + 4 + bodyLength > rtpsLength)
++            break;
++        if (id == 0x15 && (flags & 0x04) != 0 && (flags & 0x02) == 0 && bodyLength >= 36) {
++            // DATA without inline QoS: 4-byte submessage header + 20-byte DATA
++            // fixed fields, then 4-byte CDR encapsulation and TsnPayload fields.
++            const uint8_t *serialized = rtps + offset + 24;
++            const uint16_t representation = ((uint16_t)serialized[0] << 8) | serialized[1];
++            if ((representation == 0x0000 || representation == 0x0001) &&
++                offset + 24 + 16 <= rtpsLength) {
++                const bool cdrLittleEndian = representation == 0x0001;
++                const uint64_t sendNs = read64(serialized + 4, cdrLittleEndian);
++                const uint32_t sequence = read32(serialized + 12, cdrLittleEndian);
++                if (readDoneNs >= (int64_t)sendNs &&
++                    readDoneNs - (int64_t)sendNs < 3600LL * 1000000000LL &&
++                    ddsReadSamples.size() < 1000000) {
++                    ddsReadSamples.push_back({sequence, sendNs,
++                            readDoneNs - (int64_t)sendNs, readDoneNs});
++                    return true;
++                }
++            }
++        }
++        offset += 4 + bodyLength;
++    }
++    ddsControlParseFailures.fetch_add(1, std::memory_order_relaxed);
++    return false;
++}
++
+ void ExtEthernetTapDevice::observeIoReadFrame(int fd, const uint8_t *data, int len, bool dropped)
+ {
+     ASSERT(fd == this->fd);
+@@ -297,6 +424,7 @@
+         if (dropped)
+             topicFramesDroppedBeforeModel[topicIndex].fetch_add(1, std::memory_order_relaxed);
+     }
++    observeDdsRead(data, len, tapProbeNowNs());
+ }
+ 
+ bool ExtEthernetTapDevice::notify(int fd)
+@@ -312,7 +440,9 @@
+     }
+     else if (nread > 0) {
+         ASSERT(nread > 4);
+-        if (observeProbe(buffer, (int)nread, tapProbeNowNs()))
++        const int64_t readDoneNs = tapProbeNowNs();
++        observeDdsRead(buffer, (int)nread, readDoneNs);
++        if (observeProbe(buffer, (int)nread, readDoneNs))
+             return true; // bytes were consumed; let the scheduler continue draining
+         return buildAndSend(buffer, (int)nread);
+     }

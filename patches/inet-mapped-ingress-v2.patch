@@ -1,0 +1,740 @@
+--- a/src/inet/common/scheduler/RealTimeScheduler.cc
++++ b/src/inet/common/scheduler/RealTimeScheduler.cc
+@@ -116,6 +116,27 @@
+ {
+     baseTime = opp_get_monotonic_clock_nsecs();
+     lastTapPollTime = baseTime;
++    originInitialized = ingressFinalized = false;
++    resumeCount = selectedEvents = ingressCommitted = 0;
++    pacingEntries = 0;
++    lastPacingSimNs = -1;
++    lastPacingWallNs = lastPacingTargetNs = 0;
++    pendingIngressBytes = pendingIngressBytesHigh = 0;
++    pendingIngress = pendingIngressHigh = 0;
++    pendingIngressCap = 16384;
++    if (const char *env = getenv("INET_RTSCHED_PENDING_INGRESS_CAP")) {
++        char *end = nullptr;
++        const long value = strtol(env, &end, 10);
++        if (end == env || *end || value < 1 || value > 65536)
++            throw cRuntimeError("INET_RTSCHED_PENDING_INGRESS_CAP must be in [1,65536]");
++        pendingIngressCap = value;
++    }
++    ingressReadCount.store(0);
++    ringPublished.store(0);
++    ringReleased = 0;
++    for (auto& count : ingressDispositions) count.store(0);
++    ingressCsvPath = getenv("INET_RTSCHED_INGRESS_CSV") ? getenv("INET_RTSCHED_INGRESS_CSV") : "";
++    ingressTrace.reset(ingressCsvPath.empty() ? nullptr : new IngressTrace[INGRESS_TRACE_CAP]);
+     if (const char *env = getenv("INET_RTSCHED_TAP_POLL_US"))
+         tapPollIntervalNs = atoll(env) * 1000;  // 0 disables the v1 TAP-fairness poll
+     if (const char *env = getenv("INET_RTSCHED_IO_THREAD"))
+@@ -205,12 +226,20 @@
+         t1Samples.clear();
+         if (!t1CsvPath.empty())
+             t1Samples.reserve(T1_SAMPLE_CAP);
+-        startIoThread();
+-    }
++        // Start only after the initial wall/model origin is established in executionResumed().
++    }
++}
++
++void RealTimeScheduler::lifecycleEvent(SimulationLifecycleEventType eventType, cObject *details)
++{
++    if (eventType == LF_PRE_NETWORK_FINISH)
++        finalizeIngress();
++    cScheduler::lifecycleEvent(eventType, details);
+ }
+ 
+ void RealTimeScheduler::endRun()
+ {
++    finalizeIngress();
+     const int64_t endNs = rtschedNowMonoNs();
+     const int64_t measureEndNs = measureStopSimNs == INT64_MAX ? endNs :
+             std::min(endNs, baseTime + measureStopSimNs);
+@@ -280,15 +309,17 @@
+ 
+ void RealTimeScheduler::executionResumed()
+ {
+-    baseTime = opp_get_monotonic_clock_nsecs();
+-    baseTime = baseTime - sim->getSimTime().inUnit(SIMTIME_NS);
+-    // startRun() executes before OMNeT++ finishes initialization and establishes
+-    // the final wall/simulation-time origin. Keep measurement-window wall
+-    // anchors aligned with the recalculated origin until the first observation.
+-    if (drainAttemptCount == 0)
+-        lastDrainAttemptNs = baseTime + measureStartSimNs;
+-    if (fdAttemptCount == 0)
+-        lastFdAttemptNs = baseTime + measureStartSimNs;
++    ++resumeCount;
++    if (originInitialized)
++        return; // External endpoints keep running: a pause is catch-up, not a clock rebase.
++    baseTime = opp_get_monotonic_clock_nsecs() - sim->getSimTime().inUnit(SIMTIME_NS);
++    originInitialized = true;
++    lastDrainAttemptNs = lastFdAttemptNs = baseTime + measureStartSimNs;
++    lastTapPollTime = baseTime;
++    fprintf(stderr, "[RTSCHED-MAPPING] version=2 epoch=1 base_ns=%lld scale_exp=%d pending_cap=%u trace=%d\n",
++            (long long)baseTime, SimTime::getScaleExp(), pendingIngressCap, !ingressCsvPath.empty());
++    if (ioThreadMode)
++        startIoThread();
+ }
+ 
+ void RealTimeScheduler::advanceSimTime()
+@@ -409,24 +440,29 @@
+             for (;;) {
+                 uint8_t buf[2048];
+                 ssize_t n = read(fd, buf, sizeof(buf));
++                const int64_t readDoneNs = rtschedNowMonoNs();
+                 if (n > 0) {
++                    const uint64_t frameId = noteIngressRead(fd, n, readDoneNs);
+                     uint32_t h = ringHead.load(std::memory_order_relaxed);
+                     uint32_t t = ringTail.load(std::memory_order_acquire);
+                     if (h - t >= ringCapacity) {
+-                        callbacks[i]->observeIoReadFrame(fd, buf, (int)n, true);
++                        callbacks[i]->observeIoReadFrame(fd, buf, (int)n, true, readDoneNs);
++                        discardIngress(frameId, RING_DROP);
+                         ringDropped.fetch_add(1, std::memory_order_relaxed);
+                         break;
+                     }
+-                    const int topicIndex = callbacks[i]->observeIoReadFrame(fd, buf, (int)n, false);
++                    const int topicIndex = callbacks[i]->observeIoReadFrame(fd, buf, (int)n, false, readDoneNs);
+                     IngressSlot& s = ring[h & ringMask];
+                     int len = (int)std::min((ssize_t)sizeof(s.data), n);
+                     s.fd = fd; s.len = len;
+                     s.tPollReturnNs = pollReturnNs;
+-                    s.tReadDoneNs = rtschedNowMonoNs();
++                    s.tReadDoneNs = readDoneNs;
++                    s.frameId = frameId;
+                     s.topicIndex = topicIndex;
+                     memcpy(s.data, buf, len);
+                     s.tEnqueueNs = rtschedNowMonoNs();
+                     ringHead.store(h + 1, std::memory_order_release);
++                    ringPublished.fetch_add(1, std::memory_order_relaxed);
+                     uint32_t depth = h + 1 - t;
+                     uint32_t high = ringHighWater.load(std::memory_order_relaxed);
+                     while (depth > high && !ringHighWater.compare_exchange_weak(
+@@ -490,7 +526,6 @@
+                 depth, maxRingDepth, (unsigned long long)drops);
+     }
+ 
+-    advanceSimTime();
+     const int64_t sampleSimTimeNs = sim->getSimTime().inUnit(SIMTIME_NS);
+     const bool measure = sampleSimTimeNs >= measureStartSimNs && sampleSimTimeNs < measureStopSimNs;
+     uint32_t batchSize = h - t;
+@@ -504,8 +539,16 @@
+             if (en.fd == s.fd) { cb = en.callback; break; }
+         if (cb) {
+             int64_t dequeueNs = rtschedNowMonoNs();
+-            if (cb->injectReadFrame(s.fd, s.data, s.len, s.tReadDoneNs))
+-                any = true;
++            try {
++                if (cb->injectReadFrame(s.fd, s.data, s.len, s.tReadDoneNs, s.frameId))
++                    any = true;
++            }
++            catch (...) {
++                // The callback accounts for the rejected frame; do not count it again at endRun.
++                ringTail.store(t + 1, std::memory_order_release);
++                ++ringReleased;
++                throw;
++            }
+             int64_t doneNs = rtschedNowMonoNs();
+             int64_t ioNs = s.tEnqueueNs - s.tPollReturnNs;
+             int64_t queueNs = dequeueNs - s.tEnqueueNs;
+@@ -538,9 +581,12 @@
+                         maxDrainBatch,
+                         (unsigned long long)ringDropped.load());
+         }
++        else
++            discardIngress(s.frameId, ORPHANED);
+         ++batchPosition;
+         ++t;
+         ringTail.store(t, std::memory_order_release);
++        ++ringReleased;
+     }
+     return any;
+ }
+@@ -573,7 +619,6 @@
+     }
+     if (select(maxfd + 1, &rdfds, nullptr, nullptr, &tv) < 0)
+         return false;
+-    advanceSimTime();
+     bool eventInserted = false;
+     for (auto& entry : callbackEntriesCopy) {
+         if (FD_ISSET(entry.fd, &rdfds)) {
+@@ -591,7 +636,6 @@
+     timeval tv;
+     tv.tv_sec = 0;
+     tv.tv_usec = timeout / 1000;
+-    advanceSimTime();
+     for (size_t i = 0; i < callbackEntries.size(); i++) {
+         if (callbackEntries.at(i).callback->notify(callbackEntries.at(i).fd))
+             found = true;
+@@ -624,12 +668,13 @@
+ 
+ cEvent *RealTimeScheduler::guessNextEvent()
+ {
+-    advanceSimTime();
+     return sim->getFES()->peekFirst();
+ }
+ 
+ cEvent *RealTimeScheduler::takeNextEvent()
+ {
++    // Cmdenv enters scheduling directly; Qtenv may have initialized on resume.
++    if (!originInitialized) executionResumed();
+     // Loop to handle stale events
+     while (true) {
+         int64_t targetTime;
+@@ -642,7 +687,7 @@
+         else {
+             // use time of next event
+             simtime_t eventSimtime = event->getArrivalTime();
+-            targetTime = baseTime + eventSimtime.inUnit(SIMTIME_NS);
++            targetTime = eventWallTarget(eventSimtime);
+         }
+ 
+         int64_t curTime = opp_get_monotonic_clock_nsecs();
+@@ -660,6 +705,14 @@
+         }
+         else if (measure)
+             behindStretchStartNs = 0;
++
++        // Observe entry to a pacing branch; this does not assert an actual sleep.
++        if (measure && event && targetTime > curTime) {
++            ++pacingEntries;
++            lastPacingSimNs = currentSimNs;
++            lastPacingWallNs = curTime;
++            lastPacingTargetNs = targetTime;
++        }
+ 
+         if (ioThreadMode) {
+             // HIL v2: the I/O thread already read the fds; here we only drain the
+@@ -718,8 +771,7 @@
+                 if (drainBeforeDispatch) {
+                     if (measure)
+                         noteDrainAttempt(curTime);
+-                    if (drainIngress())
+-                        continue; // FES changed; re-peek so ordering/ASSERT hold
++                    drainIngress(); // One snapshot, then give the refreshed FES a dispatch opportunity.
+                 }
+             }
+         }
+@@ -738,13 +790,20 @@
+                 bool any = false;
+                 for (int k = 0; k < tapMaxDrainPerPoll && receiveWithTimeout(0); ++k)
+                     any = true;
+-                if (any)
+-                    continue; // TAP events were inserted; re-peek so ordering/ASSERT hold
++                (void)any; // Re-select below; polling cannot suppress a due-event dispatch.
+             }
+         }
+ 
++        // Every input-service pass may change the FES. Re-select and recheck pacing
++        // without another input-service pass when its earliest event is already due.
++        event = sim->getFES()->peekFirst();
++        if (!event || eventWallTarget(event->getArrivalTime()) > opp_get_monotonic_clock_nsecs())
++            continue;
++        if (event->getArrivalTime() < sim->getSimTime())
++            throw cRuntimeError("RT scheduler encountered a past event");
+         cEvent *tmp = sim->getFES()->removeFirst();
+-        ASSERT(tmp == event);
++        if (tmp != event)
++            throw cRuntimeError("RT scheduler FES head changed during selection");
+ 
+         // Check if event is stale
+         if (tmp->isStale()) {
+@@ -752,10 +811,146 @@
+             continue; // try next event
+         }
+ 
++        ++selectedEvents; // takeNextEvent may be followed by putBackEvent, not execution.
+         return event;
+     }
+ }
+ 
++
++int64_t RealTimeScheduler::eventWallTarget(simtime_t time) const
++{
++    int64_t ns = time.inUnit(SIMTIME_NS);
++    if (SimTime(ns, SIMTIME_NS) < time) ++ns; // never dispatch before a fractional-ns target
++    return baseTime + ns;
++}
++
++uint64_t RealTimeScheduler::noteIngressRead(int fd, int len, int64_t readNs)
++{
++    // Called only by the active producer (I/O thread in S2, simulator thread in S1).
++    const uint64_t id = ingressReadCount.fetch_add(1, std::memory_order_relaxed) + 1;
++    if (auto *row = traceFor(id)) {
++        row->fd = fd;
++        row->length = len;
++        row->readNs = readNs;
++    }
++    return id;
++}
++
++void RealTimeScheduler::discardIngress(uint64_t id, IngressDisposition disposition)
++{
++    ingressDispositions[disposition].fetch_add(1, std::memory_order_relaxed);
++    if (auto *row = traceFor(id)) row->disposition = disposition;
++}
++
++simtime_t RealTimeScheduler::prepareIngress(uint64_t id, int64_t readNs)
++{
++    if (!originInitialized || readNs < baseTime) {
++        discardIngress(id, REJECTED);
++        throw cRuntimeError("Ingress read precedes the initialized mapping origin");
++    }
++    if (pendingIngress >= pendingIngressCap) {
++        discardIngress(id, REJECTED);
++        fprintf(stderr, "[RTSCHED-INGRESS] CAP_VIOLATION id=%llu pending=%u cap=%u\n",
++                (unsigned long long)id, pendingIngress, pendingIngressCap);
++        throw cRuntimeError("Pending model-entry capacity exceeded (%u)", pendingIngressCap);
++    }
++    const simtime_t mapped(readNs - baseTime, SIMTIME_NS);
++    const simtime_t now = sim->getSimTime();
++    const simtime_t target = std::max(now, mapped);
++    if (auto *row = traceFor(id)) {
++        row->submitNs = rtschedNowMonoNs();
++        row->mappedRaw = mapped.raw();
++        row->submitSimRaw = now.raw();
++        row->targetRaw = target.raw();
++    }
++    return target;
++}
++
++void RealTimeScheduler::commitIngress(uint64_t id, int len)
++{
++    const int64_t committedNs = rtschedNowMonoNs();
++    ++ingressCommitted;
++    pendingIngressBytes += len;
++    pendingIngressBytesHigh = std::max(pendingIngressBytesHigh, pendingIngressBytes);
++    pendingIngressHigh = std::max(pendingIngressHigh, ++pendingIngress);
++    if (auto *row = traceFor(id)) {
++        row->commitNs = committedNs;
++        row->disposition = ENTRY_PENDING;
++    }
++}
++
++void RealTimeScheduler::completeIngress(uint64_t id, int len, bool entered, int64_t entryNs)
++{
++    if (pendingIngress == 0 || pendingIngressBytes < (uint64_t)len)
++        throw cRuntimeError("Pending ingress counter underflow");
++    --pendingIngress;
++    pendingIngressBytes -= len;
++    discardIngress(id, entered ? ENTERED : (entryNs < 0 ? ENTRY_ERROR : CANCELLED));
++    if (entered) {
++        if (auto *row = traceFor(id)) {
++            row->entryRaw = sim->getSimTime().raw();
++            row->entryNs = entryNs;
++            row->selectionOrdinal = selectedEvents;
++        }
++    }
++}
++
++void RealTimeScheduler::finalizeIngress()
++{
++    if (ingressFinalized) return;
++    stopIoThread();
++    fprintf(stderr, "[RTSCHED-INGRESS-CUTOFF] wall_ns=%lld sim_raw=%lld pending=%u pending_bytes=%llu ring=%u\n",
++            (long long)rtschedNowMonoNs(), (long long)sim->getSimTime().raw(), pendingIngress,
++            (unsigned long long)pendingIngressBytes, ring ? ringHead.load()-ringTail.load() : 0);
++    for (auto& entry : callbackEntries) entry.callback->cancelPendingIngress();
++    if (ring) {
++        uint32_t t = ringTail.load(), h = ringHead.load();
++        while (t != h) discardIngress(ring[(t++) & ringMask].frameId, RING_AT_END);
++        ringTail.store(h);
++    }
++    const uint64_t reads = ingressReadCount.load();
++    uint64_t terminal = 0;
++    for (size_t i = 0; i < ingressDispositions.size(); ++i) terminal += ingressDispositions[i].load();
++    fprintf(stderr, "[RTSCHED-INGRESS] version=2 reads=%llu committed=%llu entered=%llu "
++            "cancelled=%llu ring_drops=%llu ring_at_end=%llu rejected=%llu probe=%llu errors=%llu orphaned=%llu "
++            "pending=%u pending_high=%u pending_cap=%u terminal=%llu selections=%llu resumes=%llu trace_drops=%llu pending_bytes=%llu pending_bytes_high=%llu payload_byte_cap=%llu ring_published=%llu ring_released=%llu\n",
++            (unsigned long long)reads, (unsigned long long)ingressCommitted,
++            (unsigned long long)ingressDispositions[ENTERED].load(),
++            (unsigned long long)ingressDispositions[CANCELLED].load(),
++            (unsigned long long)ingressDispositions[RING_DROP].load(),
++            (unsigned long long)ingressDispositions[RING_AT_END].load(),
++            (unsigned long long)ingressDispositions[REJECTED].load(),
++            (unsigned long long)ingressDispositions[PROBE_ONLY].load(),
++            (unsigned long long)ingressDispositions[ENTRY_ERROR].load(),
++            (unsigned long long)ingressDispositions[ORPHANED].load(), pendingIngress, pendingIngressHigh, pendingIngressCap,
++            (unsigned long long)terminal, (unsigned long long)selectedEvents, (unsigned long long)resumeCount,
++            (unsigned long long)(ingressTrace && reads > INGRESS_TRACE_CAP ? reads - INGRESS_TRACE_CAP : 0),
++            (unsigned long long)pendingIngressBytes, (unsigned long long)pendingIngressBytesHigh,
++            (unsigned long long)pendingIngressCap*2048,
++            (unsigned long long)ringPublished.load(), (unsigned long long)ringReleased);
++    fprintf(stderr, "[RTSCHED-PACING] entries=%llu last_sim_ns=%lld last_wall_ns=%lld last_target_ns=%lld\n",
++            (unsigned long long)pacingEntries, (long long)lastPacingSimNs,
++            (long long)lastPacingWallNs, (long long)lastPacingTargetNs);
++    if (ingressTrace) {
++        std::ofstream out(ingressCsvPath);
++        if (!out) throw cRuntimeError("Cannot open mapped ingress trace '%s'", ingressCsvPath.c_str());
++        out << "frame_id,fd,length,read_ns,epoch,base_ns,scale_exp,submit_ns,commit_ns,mapped_raw,submit_sim_raw,target_raw,entry_raw,entry_ns,selection_ordinal,disposition\n";
++        for (uint64_t i = 0; i < std::min(reads, INGRESS_TRACE_CAP); ++i) {
++            const auto& r = ingressTrace[i];
++            out << i+1 << ',' << r.fd << ',' << r.length << ',' << r.readNs << ",1," << baseTime << ','
++                << SimTime::getScaleExp() << ',' << r.submitNs << ',' << r.commitNs << ',' << r.mappedRaw << ',' << r.submitSimRaw << ','
++                << r.targetRaw << ',' << r.entryRaw << ',' << r.entryNs << ',' << r.selectionOrdinal << ',' << r.disposition << '\n';
++        }
++        out.close();
++        if (!out) throw cRuntimeError("Failed to write mapped ingress trace");
++    }
++    ingressFinalized = true;
++    if (terminal != reads || pendingIngress != 0 || pendingIngressBytes != 0 ||
++            ringPublished.load() != ringReleased + ingressDispositions[RING_AT_END].load() ||
++            ingressCommitted != ingressDispositions[ENTERED].load()+ingressDispositions[CANCELLED].load()+ingressDispositions[ENTRY_ERROR].load())
++        throw cRuntimeError("Mapped ingress disposition accounting mismatch");
++}
++
+ void RealTimeScheduler::putBackEvent(cEvent *event)
+ {
+     sim->getFES()->putBackFirst(event);
+--- a/src/inet/common/scheduler/RealTimeScheduler.h
++++ b/src/inet/common/scheduler/RealTimeScheduler.h
+@@ -22,6 +22,8 @@
+ #include <atomic>
+ #include <cstdint>
+ #include <mutex>
++#include <memory>
++#include <array>
+ #include <string>
+ #include <thread>
+ #include <vector>
+@@ -40,6 +42,7 @@
+     class INET_API ICallback {
+       public:
+         virtual ~ICallback() {}
++        virtual void cancelPendingIngress() {}
+ 
+         /**
+          * Notifies the callback about new available data for the registered file descriptor.
+@@ -53,8 +56,8 @@
+          * thread-safe, so the I/O thread must not build packets). Returns true if
+          * an event was inserted. Default ignores it; only TAP devices override.
+          */
+-        virtual bool injectReadFrame(int fd, const uint8_t *data, int len, int64_t tArrNs) {
+-            (void)fd; (void)data; (void)len; (void)tArrNs; return false;
++        virtual bool injectReadFrame(int fd, const uint8_t *data, int len, int64_t tArrNs, uint64_t frameId) {
++            (void)fd; (void)data; (void)len; (void)tArrNs; (void)frameId; return false;
+         }
+ 
+         /**
+@@ -63,10 +66,14 @@
+          * already full and the frame could not be queued. Implementations must
+          * be thread-safe and must not touch OMNeT++ module state.
+          */
+-        virtual int observeIoReadFrame(int fd, const uint8_t *data, int len, bool dropped) {
+-            (void)fd; (void)data; (void)len; (void)dropped; return -1;
++        virtual int observeIoReadFrame(int fd, const uint8_t *data, int len, bool dropped, int64_t readDoneNs) {
++            (void)fd; (void)data; (void)len; (void)dropped; (void)readDoneNs; return -1;
+         }
+     };
++
++    // Simulation-thread cleanup before trace/counter finalization.
++    // Implementations cancel owned pending ingress events, without reading fds.
++    // The default callback has no deferred ingress.
+ 
+     class INET_API Entry {
+       public:
+@@ -102,8 +109,9 @@
+     struct IngressSlot {
+         int fd;
+         int len;
++        uint64_t frameId;
+         int64_t tPollReturnNs;    // shared measurement reference for this poll/drain batch
+-        int64_t tReadDoneNs;      // injection timestamp; never earlier than frame observation
++        int64_t tReadDoneNs;      // sampled immediately after successful read(), before observers
+         int64_t tEnqueueNs;       // bytes copied and slot ready for publication
+         int topicIndex;           // DDS topic classification, or -1 for unclassified traffic
+         uint8_t data[2048];   // >= max Ethernet frame (1522) + 4-byte tun prefix
+@@ -127,6 +135,8 @@
+     std::atomic<uint32_t> ringHead{0};       // producer = I/O thread
+     std::atomic<uint32_t> ringTail{0};       // consumer = sim thread
+     std::atomic<uint64_t> ringDropped{0};
++    std::atomic<uint64_t> ringPublished{0};
++    uint64_t ringReleased = 0;
+     std::atomic<uint32_t> ringHighWater{0};
+ 
+     std::thread ioThread;
+@@ -216,6 +226,41 @@
+     virtual int receiveUntil(int64_t targetTime); // in nanoseconds, as returned by opp_get_monotonic_clock_nsecs()
+ 
+   public:
++    // Mapped ingress v2: one fixed wall/model origin, owned deferred payloads,
++    // and separate bounds for ring storage and pending model-entry events.
++    enum IngressDisposition { RING_PENDING=0, RING_DROP=1, PROBE_ONLY=2,
++        REJECTED=3, ENTRY_PENDING=4, ENTERED=5, CANCELLED=6,
++        RING_AT_END=7, ENTRY_ERROR=8, ORPHANED=9 };
++    struct IngressTrace {
++        int fd = -1, length = 0, disposition = RING_PENDING;
++        int64_t readNs = 0, submitNs = 0, commitNs = 0, mappedRaw = 0, submitSimRaw = 0,
++                targetRaw = 0, entryRaw = 0, entryNs = 0;
++        uint64_t selectionOrdinal = 0;
++    };
++    bool originInitialized = false;
++    bool ingressFinalized = false;
++    uint64_t resumeCount = 0, selectedEvents = 0;
++    uint64_t pacingEntries = 0;
++    int64_t lastPacingSimNs = -1, lastPacingWallNs = 0, lastPacingTargetNs = 0;
++    uint32_t pendingIngressCap = 16384, pendingIngress = 0, pendingIngressHigh = 0;
++    uint64_t ingressCommitted = 0, pendingIngressBytes = 0, pendingIngressBytesHigh = 0;
++    std::atomic<uint64_t> ingressReadCount{0};
++    std::array<std::atomic<uint64_t>,10> ingressDispositions{};
++    std::string ingressCsvPath;
++    static constexpr uint64_t INGRESS_TRACE_CAP = 1000000;
++    std::unique_ptr<IngressTrace[]> ingressTrace;
++    IngressTrace *traceFor(uint64_t id) { return ingressTrace && id > 0 && id <= INGRESS_TRACE_CAP ? &ingressTrace[id-1] : nullptr; }
++    void finalizeIngress();
++    virtual void lifecycleEvent(SimulationLifecycleEventType eventType, cObject *details) override;
++    int64_t eventWallTarget(simtime_t time) const;
++
++    uint64_t noteIngressRead(int fd, int len, int64_t readNs);
++    void discardIngress(uint64_t id, IngressDisposition disposition);
++    simtime_t prepareIngress(uint64_t id, int64_t readNs);
++    void commitIngress(uint64_t id, int len);
++    void completeIngress(uint64_t id, int len, bool entered, int64_t entryNs = 0);
++    void stopAcquisition() { stopIoThread(); }
++
+     RealTimeScheduler();
+     virtual ~RealTimeScheduler();
+ 
+@@ -237,7 +282,7 @@
+     virtual void endRun() override;
+ 
+     /**
+-     * Recalculates "base time" from current wall clock time.
++     * Initializes the fixed wall/model origin once; later resumes preserve it.
+      */
+     virtual void executionResumed() override;
+ 
+--- a/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.cc
++++ b/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.cc
+@@ -98,6 +98,10 @@
+ 
+ ExtEthernetTapDevice::~ExtEthernetTapDevice()
+ {
++    if (rtScheduler) {
++        rtScheduler->stopAcquisition();
++        cancelPendingIngress();
++    }
+     closeTap();
+ }
+ 
+@@ -131,6 +135,22 @@
+ 
+ void ExtEthernetTapDevice::handleMessage(cMessage *msg)
+ {
++    if (msg->isSelfMessage()) {
++        auto *event = check_and_cast<IngressEvent *>(msg);
++        pendingIngressEvents.erase(event);
++        std::unique_ptr<IngressEvent> owned(event);
++        bool sent = false;
++        int64_t entryNs = 0;
++        try {
++            sent = buildAndSend(event->bytes.data(), event->bytes.size(), entryNs);
++        }
++        catch (...) {
++            rtScheduler->completeIngress(event->frameId, event->bytes.size(), false, -1);
++            throw;
++        }
++        rtScheduler->completeIngress(event->frameId, event->bytes.size(), sent, sent ? entryNs : -1);
++        return;
++    }
+     auto packet = check_and_cast<Packet *>(msg);
+     auto incomingPacketLength = packet->getDataLength();
+     emit(packetReceivedFromLowerSignal, packet);
+@@ -169,6 +189,8 @@
+ 
+ void ExtEthernetTapDevice::finish()
+ {
++    rtScheduler->stopAcquisition();
++    cancelPendingIngress();
+     EV_INFO << numSent << " packets sent, " << numReceived << " packets received.\n";
+     fprintf(stderr,
+             "[TAP-STAGE] device=%s to_model=%d to_tap_ok=%d to_tap_fail=%d "
+@@ -264,6 +286,7 @@
+      * code below) */
+     dev = ifr.ifr_name;
+     rtScheduler->addCallback(fd, this);
++    fprintf(stderr, "[TAP-MAP] device=%s fd=%d\n", device.c_str(), fd);
+ }
+ 
+ void ExtEthernetTapDevice::closeTap()
+@@ -275,7 +298,7 @@
+     }
+ }
+ 
+-bool ExtEthernetTapDevice::buildAndSend(const uint8_t *buffer, int nread)
++bool ExtEthernetTapDevice::buildAndSend(const uint8_t *buffer, int nread, int64_t& entryNs)
+ {
+     // buffer[0..1]: tun flags, buffer[2..3]: ethertype prefix; frame starts at +4.
+     if (nread <= 4)
+@@ -292,6 +315,7 @@
+     emit(packetReceivedSignal, packet);
+     const auto& macHeader = packet->peekAtFront<EthernetMacHeader>();
+     EV_INFO << "Received a " << packet->getDataLength() << " packet from " << macHeader->getSrc() << " to " << macHeader->getDest() << ".\n";
++    entryNs = tapProbeNowNs();
+     send(packet, "lowerLayerOut");
+     emit(packetSentToLowerSignal, packet);
+     numReceived++;
+@@ -413,7 +437,7 @@
+     return false;
+ }
+ 
+-int ExtEthernetTapDevice::observeIoReadFrame(int fd, const uint8_t *data, int len, bool dropped)
++int ExtEthernetTapDevice::observeIoReadFrame(int fd, const uint8_t *data, int len, bool dropped, int64_t readDoneNs)
+ {
+     ASSERT(fd == this->fd);
+     if (len <= 4)
+@@ -424,43 +448,82 @@
+         if (dropped)
+             topicFramesDroppedBeforeModel[topicIndex].fetch_add(1, std::memory_order_relaxed);
+     }
+-    observeDdsRead(data, len, tapProbeNowNs());
++    observeDdsRead(data, len, readDoneNs);
+     return topicIndex;
+ }
+ 
+ bool ExtEthernetTapDevice::notify(int fd)
+ {
+-    // HIL v1 single-thread path: read the fd here, then build+send.
+     Enter_Method("notify");
+     ASSERT(fd == this->fd);
+-    uint8_t buffer[1 << 16];
++    uint8_t buffer[2048];
+     ssize_t nread = read(fd, buffer, sizeof(buffer));
++    const int64_t readDoneNs = tapProbeNowNs();
+     if (nread < 0) {
+-        close(fd);
+         throw cRuntimeError("Cannot read '%s' device: %s", device.c_str(), strerror(errno));
+     }
+-    else if (nread > 0) {
+-        ASSERT(nread > 4);
+-        const int64_t readDoneNs = tapProbeNowNs();
+-        observeDdsRead(buffer, (int)nread, readDoneNs);
+-        if (observeProbe(buffer, (int)nread, readDoneNs))
+-            return true; // bytes were consumed; let the scheduler continue draining
+-        return buildAndSend(buffer, (int)nread);
+-    }
+-    else
+-        return false;
+-}
+-
+-bool ExtEthernetTapDevice::injectReadFrame(int fd, const uint8_t *data, int len, int64_t tArrNs)
+-{
+-    // HIL v2 I/O-decoupled path: the I/O thread already read the bytes; build+send
+-    // on the sim thread. tArrNs (frame arrival wall-clock) is used by the scheduler
+-    // to measure injection latency for the T1 bound; not needed here.
++    if (nread == 0) return false;
++    const uint64_t frameId = rtScheduler->noteIngressRead(fd, nread, readDoneNs);
++    observeIoReadFrame(fd, buffer, nread, false, readDoneNs);
++    return scheduleIngress(buffer, nread, readDoneNs, frameId);
++}
++
++bool ExtEthernetTapDevice::injectReadFrame(int fd, const uint8_t *data, int len, int64_t readNs, uint64_t frameId)
++{
+     Enter_Method("injectReadFrame");
+     ASSERT(fd == this->fd);
+-    if (observeProbe(data, len, tArrNs))
+-        return false; // measurement-only traffic must not load the TSN model
+-    return buildAndSend(data, len);
++    return scheduleIngress(data, len, readNs, frameId);
++}
++
++bool ExtEthernetTapDevice::scheduleIngress(const uint8_t *data, int len, int64_t readNs, uint64_t frameId)
++{
++    if (observeProbe(data, len, readNs)) {
++        rtScheduler->discardIngress(frameId, RealTimeScheduler::PROBE_ONLY);
++        return false;
++    }
++    uint16_t tunFlags = 0;
++    if (len >= 2) memcpy(&tunFlags, data, sizeof(tunFlags));
++    if (len <= 4 || len > 2048 || (tunFlags & TUN_PKT_STRIP)) {
++        rtScheduler->discardIngress(frameId, RealTimeScheduler::REJECTED);
++        throw cRuntimeError("Invalid TAP frame length %d", len);
++    }
++    const simtime_t target = rtScheduler->prepareIngress(frameId, readNs);
++    std::unique_ptr<IngressEvent> event;
++    try {
++        event.reset(new IngressEvent(frameId, data, len));
++        pendingIngressEvents.insert(event.get());
++        scheduleAt(target, event.get());
++    }
++    catch (...) {
++        if (event) {
++            if (event->isScheduled()) cancelEvent(event.get());
++            pendingIngressEvents.erase(event.get());
++        }
++        rtScheduler->discardIngress(frameId, RealTimeScheduler::REJECTED);
++        throw;
++    }
++    rtScheduler->commitIngress(frameId, len);
++    event.release();
++    // Qualification-only deterministic termination; disabled in all performance campaigns.
++    if (const char *stop = getenv("INET_RTSCHED_STOP_AFTER_FUTURE_INGRESS")) {
++        if (strcmp(stop, "1") == 0 && target > simTime()) {
++            fprintf(stderr, "[RTSCHED-INGRESS] EARLY_STOP id=%llu target_raw=%lld submit_sim_raw=%lld\n",
++                    (unsigned long long)frameId, (long long)target.raw(), (long long)simTime().raw());
++            endSimulation();
++        }
++    }
++    return true;
++}
++
++void ExtEthernetTapDevice::cancelPendingIngress()
++{
++    while (!pendingIngressEvents.empty()) {
++        auto *event = *pendingIngressEvents.begin();
++        if (event->isScheduled()) cancelEvent(event);
++        pendingIngressEvents.erase(event);
++        std::unique_ptr<IngressEvent> owned(event);
++        rtScheduler->completeIngress(event->frameId, event->bytes.size(), false);
++    }
+ }
+ 
+ } // namespace inet
+--- a/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.h
++++ b/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.h
+@@ -17,6 +17,7 @@
+ #include <cstdint>
+ #include <string>
+ #include <vector>
++#include <set>
+ 
+ namespace inet {
+ 
+@@ -55,6 +56,15 @@
+     std::atomic<uint64_t> ddsControlCandidates{0};
+     std::atomic<uint64_t> ddsControlParseFailures{0};
+ 
++    struct IngressEvent : public cMessage {
++        uint64_t frameId;
++        std::vector<uint8_t> bytes;
++        IngressEvent(uint64_t id, const uint8_t *data, int len) :
++            cMessage("mappedTAPIngress"), frameId(id), bytes(data, data+len) {}
++    };
++    std::set<IngressEvent *> pendingIngressEvents;
++    bool scheduleIngress(const uint8_t *data, int len, int64_t readNs, uint64_t frameId);
++
+     // state
+     PacketPrinter packetPrinter;
+     int fd = -1;
+@@ -71,16 +81,17 @@
+     // HIL v2: build an INET Packet from a raw tun frame and send it upward. Shared
+     // by notify() (single-thread read+build+send) and injectReadFrame() (bytes
+     // pre-read by the I/O thread). Runs on the sim thread. Returns true if sent.
+-    virtual bool buildAndSend(const uint8_t *buffer, int nread);
++    virtual bool buildAndSend(const uint8_t *buffer, int nread, int64_t& entryNs);
+     virtual bool observeProbe(const uint8_t *buffer, int nread, int64_t readDoneNs);
+     virtual bool observeDdsRead(const uint8_t *buffer, int nread, int64_t readDoneNs);
+-    virtual int observeIoReadFrame(int fd, const uint8_t *data, int len, bool dropped) override;
++    virtual int observeIoReadFrame(int fd, const uint8_t *data, int len, bool dropped, int64_t readDoneNs) override;
+ 
+   public:
+     virtual ~ExtEthernetTapDevice();
+ 
+     virtual bool notify(int fd) override;
+-    virtual bool injectReadFrame(int fd, const uint8_t *data, int len, int64_t tArrNs) override;
++    virtual bool injectReadFrame(int fd, const uint8_t *data, int len, int64_t tArrNs, uint64_t frameId) override;
++    virtual void cancelPendingIngress() override;
+ };
+ 
+ } // namespace inet

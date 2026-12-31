@@ -1,0 +1,102 @@
+diff --git a/src/inet/common/scheduler/RealTimeScheduler.h b/src/inet/common/scheduler/RealTimeScheduler.h
+--- a/src/inet/common/scheduler/RealTimeScheduler.h
++++ b/src/inet/common/scheduler/RealTimeScheduler.h
+@@ -63,8 +63,8 @@ class INET_API RealTimeScheduler : public cScheduler
+          * already full and the frame could not be queued. Implementations must
+          * be thread-safe and must not touch OMNeT++ module state.
+          */
+-        virtual void observeIoReadFrame(int fd, const uint8_t *data, int len, bool dropped) {
+-            (void)fd; (void)data; (void)len; (void)dropped;
++        virtual int observeIoReadFrame(int fd, const uint8_t *data, int len, bool dropped) {
++            (void)fd; (void)data; (void)len; (void)dropped; return -1;
+         }
+     };
+ 
+@@ -105,6 +105,7 @@ class INET_API RealTimeScheduler : public cScheduler
+         int64_t tPollReturnNs;    // shared measurement reference for this poll/drain batch
+         int64_t tReadDoneNs;      // injection timestamp; never earlier than frame observation
+         int64_t tEnqueueNs;       // bytes copied and slot ready for publication
++        int topicIndex;           // DDS topic classification, or -1 for unclassified traffic
+         uint8_t data[2048];   // >= max Ethernet frame (1522) + 4-byte tun prefix
+     };
+     struct T1Sample {
+diff --git a/src/inet/common/scheduler/RealTimeScheduler.cc b/src/inet/common/scheduler/RealTimeScheduler.cc
+--- a/src/inet/common/scheduler/RealTimeScheduler.cc
++++ b/src/inet/common/scheduler/RealTimeScheduler.cc
+@@ -417,12 +417,13 @@ void RealTimeScheduler::ioThreadLoop()
+                         ringDropped.fetch_add(1, std::memory_order_relaxed);
+                         break;
+                     }
+-                    callbacks[i]->observeIoReadFrame(fd, buf, (int)n, false);
++                    const int topicIndex = callbacks[i]->observeIoReadFrame(fd, buf, (int)n, false);
+                     IngressSlot& s = ring[h & ringMask];
+                     int len = (int)std::min((ssize_t)sizeof(s.data), n);
+                     s.fd = fd; s.len = len;
+                     s.tPollReturnNs = pollReturnNs;
+                     s.tReadDoneNs = rtschedNowMonoNs();
++                    s.topicIndex = topicIndex;
+                     memcpy(s.data, buf, len);
+                     s.tEnqueueNs = rtschedNowMonoNs();
+                     ringHead.store(h + 1, std::memory_order_release);
+@@ -466,7 +467,10 @@ bool RealTimeScheduler::drainIngress()
+ 
+     const uint32_t depth = h - t;
+     const int64_t guardNowNs = rtschedNowMonoNs();
+-    const int64_t oldestWaitNs = guardNowNs - ring[t & ringMask].tPollReturnNs;
++    const IngressSlot& oldestSlot = ring[t & ringMask];
++    const int64_t oldestWaitNs = guardNowNs - oldestSlot.tPollReturnNs;
++    const int oldestTopicIndex = oldestSlot.topicIndex;
++    const int oldestUdpDestinationPort = oldestTopicIndex >= 0 ? 7501 + oldestTopicIndex : 0;
+     const uint64_t drops = ringDropped.load(std::memory_order_acquire);
+     const bool waitExceeded = maxInjectWaitNs > 0 && oldestWaitNs > maxInjectWaitNs;
+     const bool depthExceeded = maxRingDepth > 0 && depth > maxRingDepth;
+@@ -475,9 +479,10 @@ bool RealTimeScheduler::drainIngress()
+         ++guardViolations;
+         fprintf(stderr,
+                 "[RTSCHED-GUARD] VIOLATION oldest_wait_us=%.1f depth=%u drops=%llu "
+-                "limit_wait_us=%.1f limit_depth=%u\n",
++                "limit_wait_us=%.1f limit_depth=%u topic_index=%d udp_dest_port=%d\n",
+                 oldestWaitNs / 1000.0, depth, (unsigned long long)drops,
+-                maxInjectWaitNs / 1000.0, maxRingDepth);
++                maxInjectWaitNs / 1000.0, maxRingDepth,
++                oldestTopicIndex, oldestUdpDestinationPort);
+         throw cRuntimeError(
+                 "RealTimeScheduler temporal-validity guard violated: oldest wait %.1f us "
+                 "(limit %.1f us), depth %u (limit %u), drops %llu",
+diff --git a/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.h b/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.h
+--- a/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.h
++++ b/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.h
+@@ -74,7 +74,7 @@ class INET_API ExtEthernetTapDevice : public PacketProcessorBase, public RealTime
+     virtual bool buildAndSend(const uint8_t *buffer, int nread);
+     virtual bool observeProbe(const uint8_t *buffer, int nread, int64_t readDoneNs);
+     virtual bool observeDdsRead(const uint8_t *buffer, int nread, int64_t readDoneNs);
+-    virtual void observeIoReadFrame(int fd, const uint8_t *data, int len, bool dropped) override;
++    virtual int observeIoReadFrame(int fd, const uint8_t *data, int len, bool dropped) override;
+ 
+   public:
+     virtual ~ExtEthernetTapDevice();
+diff --git a/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.cc b/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.cc
+--- a/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.cc
++++ b/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.cc
+@@ -413,11 +413,11 @@ bool ExtEthernetTapDevice::observeDdsRead(const uint8_t *buffer, int nread, int64
+     return false;
+ }
+ 
+-void ExtEthernetTapDevice::observeIoReadFrame(int fd, const uint8_t *data, int len, bool dropped)
++int ExtEthernetTapDevice::observeIoReadFrame(int fd, const uint8_t *data, int len, bool dropped)
+ {
+     ASSERT(fd == this->fd);
+     if (len <= 4)
+-        return;
++        return -1;
+     const int topicIndex = classifyDdsTopicFrame(data + 4, len - 4);
+     if (topicIndex >= 0) {
+         topicFramesReadFromTap[topicIndex].fetch_add(1, std::memory_order_relaxed);
+@@ -425,6 +425,7 @@ void ExtEthernetTapDevice::observeIoReadFrame(int fd, const uint8_t *data, int le
+             topicFramesDroppedBeforeModel[topicIndex].fetch_add(1, std::memory_order_relaxed);
+     }
+     observeDdsRead(data, len, tapProbeNowNs());
++    return topicIndex;
+ }
+ 
+ bool ExtEthernetTapDevice::notify(int fd)

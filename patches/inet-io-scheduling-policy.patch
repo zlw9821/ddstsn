@@ -1,0 +1,163 @@
+diff --git a/src/inet/common/scheduler/RealTimeScheduler.h b/src/inet/common/scheduler/RealTimeScheduler.h
+--- a/src/inet/common/scheduler/RealTimeScheduler.h
++++ b/src/inet/common/scheduler/RealTimeScheduler.h
+@@ -130,6 +130,13 @@ class INET_API RealTimeScheduler : public cScheduler
+ 
+     std::thread ioThread;
+     std::atomic<bool> ioRunning{false};
++    std::string ioSchedPolicy = "inherit";
++    int ioRequestedCpu = -1;
++    std::atomic<int> ioSetupState{0};        // 0=pending, 1=ready, negative errno=failure
++    std::string ioSetupErrorStep;
++    int ioObservedPolicy = -1;
++    int ioObservedPriority = -1;
++    bool ioAffinityOk = false;
+     std::atomic<uint32_t> fdGeneration{0};   // bumped by add/removeCallback
+     std::mutex fdMutex;                       // protects callbackEntries for the I/O thread
+     std::atomic<int> ioErrno{0};             // read() error passed to the sim thread
+diff --git a/src/inet/common/scheduler/RealTimeScheduler.cc b/src/inet/common/scheduler/RealTimeScheduler.cc
+--- a/src/inet/common/scheduler/RealTimeScheduler.cc
++++ b/src/inet/common/scheduler/RealTimeScheduler.cc
+@@ -14,6 +14,7 @@
+ #include <cstdlib>   // getenv, atoll (HIL fix: configurable TAP poll interval)
+ #include <cstring>   // memcpy, strerror
+ #include <cerrno>
++#include <climits>
+ #include <algorithm>
+ #include <fstream>
+ 
+@@ -35,6 +35,22 @@ static inline int64_t rtschedNowMonoNs()
+ #endif
+ }
+ 
++static const char *rtschedPolicyName(int policy)
++{
++#ifdef __linux__
++    switch (policy) {
++        case SCHED_OTHER: return "other";
++        case SCHED_FIFO: return "fifo";
++        case SCHED_RR: return "rr";
++#ifdef SCHED_BATCH
++        case SCHED_BATCH: return "batch";
++#endif
++        case SCHED_IDLE: return "idle";
++    }
++#endif
++    return "unknown";
++}
++
+ Register_Class(RealTimeScheduler);
+ 
+ RealTimeScheduler::RealTimeScheduler() : cScheduler()
+@@ -123,5 +139,25 @@ void RealTimeScheduler::startRun()
+     }
+     ringMask = ringCapacity - 1;
++    ioSchedPolicy = "inherit";
++    if (const char *env = getenv("INET_RTSCHED_IO_SCHED")) {
++        if (strcmp(env, "inherit") != 0 && strcmp(env, "other") != 0)
++            throw cRuntimeError("INET_RTSCHED_IO_SCHED must be 'inherit' or 'other'");
++        ioSchedPolicy = env;
++    }
++    ioRequestedCpu = -1;
++    if (const char *env = getenv("INET_RTSCHED_IO_CPU")) {
++        char *end = nullptr;
++        errno = 0;
++        const long value = strtol(env, &end, 10);
++        if (errno != 0 || end == env || *end != '\0' || value < 0 || value > INT_MAX)
++            throw cRuntimeError("INET_RTSCHED_IO_CPU must be a non-negative integer");
++        ioRequestedCpu = (int)value;
++    }
++    ioSetupState.store(0, std::memory_order_relaxed);
++    ioSetupErrorStep.clear();
++    ioObservedPolicy = -1;
++    ioObservedPriority = -1;
++    ioAffinityOk = false;
+     maxInjectWaitNs = 0;
+     if (const char *env = getenv("INET_RTSCHED_MAX_INJECT_WAIT_US")) {
+         const int64_t valueUs = atoll(env);
+@@ -190,5 +226,9 @@ void RealTimeScheduler::endRun()
+                 maxInjectWaitNs / 1000.0, maxRingDepth,
+                 (unsigned long long)guardViolations);
++        fprintf(stderr, "[RTSCHED-IO] requested_policy=%s observed_policy=%s observed_priority=%d "
++                "requested_cpu=%d affinity_ok=%d\n",
++                ioSchedPolicy.c_str(), rtschedPolicyName(ioObservedPolicy), ioObservedPriority,
++                ioRequestedCpu, ioAffinityOk ? 1 : 0);
+         int64_t c = injCount.load();
+         if (c > 0) {
+             // This is an observed-ready-to-injection metric. It excludes the
+@@ -264,6 +305,20 @@ void RealTimeScheduler::startIoThread()
+ {
++#ifndef __linux__
++    throw cRuntimeError("The I/O-decoupled scheduler requires Linux");
++#else
++    ioSetupState.store(0, std::memory_order_relaxed);
+     ioRunning.store(true, std::memory_order_release);
+     ioThread = std::thread([this]() { ioThreadLoop(); });
++    int state = 0;
++    while ((state = ioSetupState.load(std::memory_order_acquire)) == 0)
++        std::this_thread::yield();
++    if (state < 0) {
++        ioRunning.store(false, std::memory_order_release);
++        ioThread.join();
++        throw cRuntimeError("I/O thread setup failed at %s: %s",
++                ioSetupErrorStep.c_str(), strerror(-state));
++    }
++#endif
+ }
+ 
+ void RealTimeScheduler::stopIoThread()
+@@ -277,13 +332,46 @@ void RealTimeScheduler::ioThreadLoop()
+ {
+ #ifdef __linux__
+-    // The I/O thread inherits the sim process's CPU affinity (the harness pins the
+-    // sim to one core with taskset+SCHED_FIFO). Move the I/O thread OFF that core so
+-    // the two threads run in parallel; otherwise the busy-spinning sim thread starves
+-    // the I/O thread and TAP input backs up. Pin via env INET_RTSCHED_IO_CPU.
+-    if (const char *env = getenv("INET_RTSCHED_IO_CPU")) {
+-        int cpu = atoi(env);
+-        cpu_set_t set; CPU_ZERO(&set); CPU_SET(cpu, &set);
+-        pthread_setaffinity_np(pthread_self(), sizeof(set), &set);
++    auto failSetup = [this](const char *step, int error) {
++        ioSetupErrorStep = step;
++        ioSetupState.store(-error, std::memory_order_release);
++    };
++    if (ioRequestedCpu >= 0) {
++        if (ioRequestedCpu >= CPU_SETSIZE) {
++            failSetup("CPU range validation", EINVAL);
++            return;
++        }
++        cpu_set_t set;
++        CPU_ZERO(&set);
++        CPU_SET(ioRequestedCpu, &set);
++        const int error = pthread_setaffinity_np(pthread_self(), sizeof(set), &set);
++        if (error != 0) {
++            failSetup("pthread_setaffinity_np", error);
++            return;
++        }
++        cpu_set_t observedSet;
++        CPU_ZERO(&observedSet);
++        const int getAffinityError = pthread_getaffinity_np(pthread_self(), sizeof(observedSet), &observedSet);
++        if (getAffinityError != 0 || !CPU_ISSET(ioRequestedCpu, &observedSet)) {
++            failSetup("pthread_getaffinity_np", getAffinityError != 0 ? getAffinityError : EINVAL);
++            return;
++        }
++        ioAffinityOk = true;
+     }
++    if (ioSchedPolicy == "other") {
++        struct sched_param requestedParam {};
++        const int error = pthread_setschedparam(pthread_self(), SCHED_OTHER, &requestedParam);
++        if (error != 0) {
++            failSetup("pthread_setschedparam", error);
++            return;
++        }
++    }
++    struct sched_param observedParam {};
++    const int getSchedError = pthread_getschedparam(pthread_self(), &ioObservedPolicy, &observedParam);
++    if (getSchedError != 0) {
++        failSetup("pthread_getschedparam", getSchedError);
++        return;
++    }
++    ioObservedPriority = observedParam.sched_priority;
++    ioSetupState.store(1, std::memory_order_release);
+     uint32_t gen = 0xFFFFFFFFu;
+     std::vector<struct pollfd> pfds;

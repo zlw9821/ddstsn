@@ -1,0 +1,18 @@
+diff --git a/src/inet/linklayer/ieee8021as/Gptp.cc b/src/inet/linklayer/ieee8021as/Gptp.cc
+index 47a4ece..3cdb97e 100644
+--- a/src/inet/linklayer/ieee8021as/Gptp.cc
++++ b/src/inet/linklayer/ieee8021as/Gptp.cc
+@@ -361,6 +361,13 @@ void Gptp::processSync(Packet *packet, const GptpSync *sync)
+ void Gptp::processFollowUp(Packet *packet, const GptpFollowUp *followUp)
+ {
+     ASSERT(gptpNodeType != MASTER_NODE);
++    // HIL robustness fix: tolerate a FollowUp whose matching Sync was lost or
++    // reordered (happens on a lossy/perturbed fabric). Without this guard the
++    // two-step slave dereferences a null syncReceiverProcess.sync and crashes.
++    if (syncReceiverProcess.sync == nullptr) {
++        EV_WARN << "Ignoring FollowUp message: no matching Sync (lost or reordered)" << EV_FIELD(followUp) << EV_ENDL;
++        return;
++    }
+     if (followUp->getSequenceId() != syncReceiverProcess.sync->getSequenceId())
+         EV_WARN << "Ignoring FollowUp message because sequence ID is unknown" << EV_FIELD(followUp) << EV_ENDL;
+     else {

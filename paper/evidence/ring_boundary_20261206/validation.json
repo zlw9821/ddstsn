@@ -1,0 +1,484 @@
+{
+  "W1": [
+    {
+      "run": "val-W1-1-1796555178469860268",
+      "tier": "W1",
+      "k": 15,
+      "attempts": 10024,
+      "peak_window": 5,
+      "peak_whole": 6,
+      "ring_drops_window": 0,
+      "ring_drops_all": 0,
+      "tap_drops": 0,
+      "pending_high": 55,
+      "budgets": {
+        "sigma": 10,
+        "tau": 81508,
+        "H": 19589,
+        "G": 647987,
+        "C": 30261
+      },
+      "handoff_p99_ns": 22350,
+      "handoff_p999_ns": 28539,
+      "handoff_max_ns": 30261,
+      "ctrl_n": 2000,
+      "ctrl_submit_p50_ns": 505760,
+      "ctrl_submit_p99_ns": 574734,
+      "ctrl_submit_max_ns": 609413,
+      "ctrl_rx": 2000,
+      "ctrl_app_p99_ns": 905982,
+      "ctrl_app_max_ns": 1192067,
+      "ctrl_app_ontime_2ms": 2000,
+      "thermal_increments": {},
+      "sibling_tasks": {
+        "8": [
+          "kworker/8:0",
+          "migration/8",
+          "swapper/8"
+        ],
+        "9": [
+          "migration/9",
+          "swapper/9"
+        ],
+        "10": [
+          "kworker/10:3",
+          "migration/10",
+          "swapper/10"
+        ],
+        "11": [
+          "migration/11",
+          "swapper/11"
+        ]
+      },
+      "restored": true,
+      "start_mC": 48000
+    },
+    {
+      "run": "val-W1-2-1796555379393833577",
+      "tier": "W1",
+      "k": 15,
+      "attempts": 10024,
+      "peak_window": 6,
+      "peak_whole": 10,
+      "ring_drops_window": 0,
+      "ring_drops_all": 0,
+      "tap_drops": 0,
+      "pending_high": 65,
+      "budgets": {
+        "sigma": 11,
+        "tau": 82066,
+        "H": 26858,
+        "G": 684493,
+        "C": 24633
+      },
+      "handoff_p99_ns": 2943,
+      "handoff_p999_ns": 20593,
+      "handoff_max_ns": 24633,
+      "ctrl_n": 2000,
+      "ctrl_submit_p50_ns": 61681,
+      "ctrl_submit_p99_ns": 646381,
+      "ctrl_submit_max_ns": 661150,
+      "ctrl_rx": 2000,
+      "ctrl_app_p99_ns": 938432,
+      "ctrl_app_max_ns": 1200001,
+      "ctrl_app_ontime_2ms": 2000,
+      "thermal_increments": {},
+      "sibling_tasks": {
+        "8": [
+          "migration/8",
+          "swapper/8"
+        ],
+        "9": [
+          "migration/9",
+          "swapper/9"
+        ],
+        "10": [
+          "kworker/10:3",
+          "migration/10",
+          "swapper/10"
+        ],
+        "11": [
+          "kworker/11:0",
+          "migration/11",
+          "swapper/11"
+        ]
+      },
+      "restored": true,
+      "start_mC": 48000
+    },
+    {
+      "run": "val-W1-3-1796556183240859273",
+      "tier": "W1",
+      "k": 15,
+      "attempts": 10024,
+      "peak_window": 5,
+      "peak_whole": 10,
+      "ring_drops_window": 0,
+      "ring_drops_all": 0,
+      "tap_drops": 0,
+      "pending_high": 32,
+      "budgets": {
+        "sigma": 11,
+        "tau": 80032,
+        "H": 28402,
+        "G": 627810,
+        "C": 28442
+      },
+      "handoff_p99_ns": 21577,
+      "handoff_p999_ns": 24938,
+      "handoff_max_ns": 28442,
+      "ctrl_n": 2000,
+      "ctrl_submit_p50_ns": 453214,
+      "ctrl_submit_p99_ns": 506361,
+      "ctrl_submit_max_ns": 525719,
+      "ctrl_rx": 2000,
+      "ctrl_app_p99_ns": 773185,
+      "ctrl_app_max_ns": 1090370,
+      "ctrl_app_ontime_2ms": 2000,
+      "thermal_increments": {},
+      "sibling_tasks": {
+        "8": [
+          "migration/8",
+          "swapper/8"
+        ],
+        "9": [
+          "migration/9",
+          "swapper/9"
+        ],
+        "10": [
+          "migration/10",
+          "swapper/10"
+        ],
+        "11": [
+          "kworker/11:0",
+          "migration/11",
+          "swapper/11"
+        ]
+      },
+      "restored": true,
+      "start_mC": 47000
+    }
+  ],
+  "W2": [
+    {
+      "run": "val-W2-1-1796554977506232171",
+      "tier": "W2",
+      "k": 19,
+      "attempts": 10024,
+      "peak_window": 9,
+      "peak_whole": 9,
+      "ring_drops_window": 0,
+      "ring_drops_all": 0,
+      "tap_drops": 0,
+      "pending_high": 56,
+      "budgets": {
+        "sigma": 15,
+        "tau": 86094,
+        "H": 24692,
+        "G": 701281,
+        "C": 28147
+      },
+      "handoff_p99_ns": 19886,
+      "handoff_p999_ns": 21974,
+      "handoff_max_ns": 28147,
+      "ctrl_n": 2000,
+      "ctrl_submit_p50_ns": 550411,
+      "ctrl_submit_p99_ns": 632653,
+      "ctrl_submit_max_ns": 647507,
+      "ctrl_rx": 2000,
+      "ctrl_app_p99_ns": 899569,
+      "ctrl_app_max_ns": 1249879,
+      "ctrl_app_ontime_2ms": 2000,
+      "thermal_increments": {},
+      "sibling_tasks": {
+        "8": [
+          "kworker/8:0",
+          "migration/8",
+          "swapper/8"
+        ],
+        "9": [
+          "kworker/9:1",
+          "migration/9",
+          "swapper/9"
+        ],
+        "10": [
+          "migration/10",
+          "swapper/10"
+        ],
+        "11": [
+          "migration/11",
+          "swapper/11"
+        ]
+      },
+      "restored": true,
+      "start_mC": 48000
+    },
+    {
+      "run": "val-W2-2-1796555781305253443",
+      "tier": "W2",
+      "k": 19,
+      "attempts": 10024,
+      "peak_window": 9,
+      "peak_whole": 9,
+      "ring_drops_window": 0,
+      "ring_drops_all": 0,
+      "tap_drops": 0,
+      "pending_high": 48,
+      "budgets": {
+        "sigma": 13,
+        "tau": 74979,
+        "H": 26783,
+        "G": 662110,
+        "C": 25823
+      },
+      "handoff_p99_ns": 3009,
+      "handoff_p999_ns": 19733,
+      "handoff_max_ns": 25823,
+      "ctrl_n": 2000,
+      "ctrl_submit_p50_ns": 64710,
+      "ctrl_submit_p99_ns": 642835,
+      "ctrl_submit_max_ns": 650447,
+      "ctrl_rx": 2000,
+      "ctrl_app_p99_ns": 902519,
+      "ctrl_app_max_ns": 1146589,
+      "ctrl_app_ontime_2ms": 2000,
+      "thermal_increments": {},
+      "sibling_tasks": {
+        "8": [
+          "migration/8",
+          "swapper/8"
+        ],
+        "9": [
+          "migration/9",
+          "swapper/9"
+        ],
+        "10": [
+          "migration/10",
+          "swapper/10"
+        ],
+        "11": [
+          "kworker/11:0",
+          "migration/11",
+          "swapper/11"
+        ]
+      },
+      "restored": true,
+      "start_mC": 47000
+    },
+    {
+      "run": "val-W2-3-1796555982287020531",
+      "tier": "W2",
+      "k": 19,
+      "attempts": 10024,
+      "peak_window": 9,
+      "peak_whole": 11,
+      "ring_drops_window": 0,
+      "ring_drops_all": 0,
+      "tap_drops": 0,
+      "pending_high": 61,
+      "budgets": {
+        "sigma": 15,
+        "tau": 79636,
+        "H": 19706,
+        "G": 652672,
+        "C": 20837
+      },
+      "handoff_p99_ns": 14398,
+      "handoff_p999_ns": 19862,
+      "handoff_max_ns": 20837,
+      "ctrl_n": 2000,
+      "ctrl_submit_p50_ns": 582301,
+      "ctrl_submit_p99_ns": 614132,
+      "ctrl_submit_max_ns": 625546,
+      "ctrl_rx": 2000,
+      "ctrl_app_p99_ns": 838254,
+      "ctrl_app_max_ns": 936562,
+      "ctrl_app_ontime_2ms": 2000,
+      "thermal_increments": {},
+      "sibling_tasks": {
+        "8": [
+          "kworker/8:2",
+          "migration/8",
+          "swapper/8"
+        ],
+        "9": [
+          "kworker/9:1",
+          "migration/9",
+          "swapper/9"
+        ],
+        "10": [
+          "kworker/10:3",
+          "migration/10",
+          "swapper/10"
+        ],
+        "11": [
+          "kworker/11:0",
+          "migration/11",
+          "swapper/11"
+        ]
+      },
+      "restored": true,
+      "start_mC": 48000
+    }
+  ],
+  "W3": [
+    {
+      "run": "val-W3-1-1796554776540703915",
+      "tier": "W3",
+      "k": 27,
+      "attempts": 10024,
+      "peak_window": 17,
+      "peak_whole": 17,
+      "ring_drops_window": 0,
+      "ring_drops_all": 0,
+      "tap_drops": 0,
+      "pending_high": 47,
+      "budgets": {
+        "sigma": 21,
+        "tau": 80103,
+        "H": 33331,
+        "G": 621947,
+        "C": 29986
+      },
+      "handoff_p99_ns": 12468,
+      "handoff_p999_ns": 21365,
+      "handoff_max_ns": 29986,
+      "ctrl_n": 2000,
+      "ctrl_submit_p50_ns": 523637,
+      "ctrl_submit_p99_ns": 589280,
+      "ctrl_submit_max_ns": 630017,
+      "ctrl_rx": 2000,
+      "ctrl_app_p99_ns": 1592958,
+      "ctrl_app_max_ns": 1781330,
+      "ctrl_app_ontime_2ms": 2000,
+      "thermal_increments": {},
+      "sibling_tasks": {
+        "8": [
+          "migration/8",
+          "swapper/8"
+        ],
+        "9": [
+          "kworker/9:0",
+          "migration/9",
+          "swapper/9"
+        ],
+        "10": [
+          "migration/10",
+          "swapper/10"
+        ],
+        "11": [
+          "migration/11",
+          "swapper/11"
+        ]
+      },
+      "restored": true,
+      "start_mC": 47000
+    },
+    {
+      "run": "val-W3-2-1796555580336617705",
+      "tier": "W3",
+      "k": 27,
+      "attempts": 10024,
+      "peak_window": 17,
+      "peak_whole": 17,
+      "ring_drops_window": 0,
+      "ring_drops_all": 0,
+      "tap_drops": 0,
+      "pending_high": 58,
+      "budgets": {
+        "sigma": 22,
+        "tau": 98923,
+        "H": 36914,
+        "G": 664640,
+        "C": 29814
+      },
+      "handoff_p99_ns": 19645,
+      "handoff_p999_ns": 22999,
+      "handoff_max_ns": 29814,
+      "ctrl_n": 2000,
+      "ctrl_submit_p50_ns": 584948,
+      "ctrl_submit_p99_ns": 597850,
+      "ctrl_submit_max_ns": 609174,
+      "ctrl_rx": 2000,
+      "ctrl_app_p99_ns": 1597499,
+      "ctrl_app_max_ns": 1994230,
+      "ctrl_app_ontime_2ms": 2000,
+      "thermal_increments": {},
+      "sibling_tasks": {
+        "8": [
+          "kworker/8:2",
+          "migration/8",
+          "swapper/8"
+        ],
+        "9": [
+          "migration/9",
+          "swapper/9"
+        ],
+        "10": [
+          "kworker/10:1",
+          "migration/10",
+          "swapper/10"
+        ],
+        "11": [
+          "kworker/11:0",
+          "migration/11",
+          "swapper/11"
+        ]
+      },
+      "restored": true,
+      "start_mC": 47000
+    },
+    {
+      "run": "val-W3-3-1796556384189006635",
+      "tier": "W3",
+      "k": 27,
+      "attempts": 10024,
+      "peak_window": 17,
+      "peak_whole": 17,
+      "ring_drops_window": 0,
+      "ring_drops_all": 0,
+      "tap_drops": 0,
+      "pending_high": 46,
+      "budgets": {
+        "sigma": 21,
+        "tau": 82466,
+        "H": 75972,
+        "G": 623709,
+        "C": 37065
+      },
+      "handoff_p99_ns": 12681,
+      "handoff_p999_ns": 20576,
+      "handoff_max_ns": 37065,
+      "ctrl_n": 2000,
+      "ctrl_submit_p50_ns": 504935,
+      "ctrl_submit_p99_ns": 576890,
+      "ctrl_submit_max_ns": 617994,
+      "ctrl_rx": 2000,
+      "ctrl_app_p99_ns": 1571389,
+      "ctrl_app_max_ns": 1769419,
+      "ctrl_app_ontime_2ms": 2000,
+      "thermal_increments": {},
+      "sibling_tasks": {
+        "8": [
+          "kworker/8:0",
+          "migration/8",
+          "swapper/8"
+        ],
+        "9": [
+          "migration/9",
+          "swapper/9"
+        ],
+        "10": [
+          "migration/10",
+          "swapper/10"
+        ],
+        "11": [
+          "migration/11",
+          "swapper/11"
+        ]
+      },
+      "restored": true,
+      "start_mC": 47000
+    }
+  ]
+}

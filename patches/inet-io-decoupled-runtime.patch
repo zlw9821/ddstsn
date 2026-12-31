@@ -1,0 +1,537 @@
+diff --git a/src/inet/common/scheduler/RealTimeScheduler.cc b/src/inet/common/scheduler/RealTimeScheduler.cc
+index 157a521..3c2b58d 100644
+--- a/src/inet/common/scheduler/RealTimeScheduler.cc
++++ b/src/inet/common/scheduler/RealTimeScheduler.cc
+@@ -16,6 +16,20 @@
+ #include "inet/common/packet/Packet.h"
+ #include "inet/common/packet/chunk/BytesChunk.h"
+ 
++#include <cstdlib>   // getenv, atoll (HIL fix: configurable TAP poll interval)
++#include <cstring>   // memcpy, strerror
++#include <cerrno>
++#include <algorithm>
++
++#ifdef __linux__
++#include <fcntl.h>   // fcntl, O_NONBLOCK (HIL v2: non-blocking I/O-thread reads)
++#include <poll.h>
++#include <unistd.h>
++#include <time.h>
++#include <sched.h>   // cpu_set_t (pin the I/O thread off the sim core)
++#include <pthread.h>
++#endif
++
+ #if defined(_WIN32) || defined(__WIN32__) || defined(WIN32) || defined(__CYGWIN__) || defined(_WIN64)
+ #include <ws2tcpip.h>
+ #endif // if defined(_WIN32) || defined(__WIN32__) || defined(WIN32) || defined(__CYGWIN__) || defined(_WIN64)
+@@ -28,6 +42,21 @@
+ 
+ namespace inet {
+ 
++// HIL v2: a thread-safe monotonic clock read for the I/O thread (avoid calling
++// OMNeT++ runtime functions from a non-main thread). Same epoch as the sim
++// thread's opp_get_monotonic_clock_nsecs() (CLOCK_MONOTONIC), so the injection
++// latency (inject_walltime - tArr) is measured consistently.
++static inline int64_t rtschedNowMonoNs()
++{
++#ifdef __linux__
++    struct timespec ts;
++    clock_gettime(CLOCK_MONOTONIC, &ts);
++    return (int64_t)ts.tv_sec * 1000000000LL + ts.tv_nsec;
++#else
++    return opp_get_monotonic_clock_nsecs();
++#endif
++}
++
+ Register_Class(RealTimeScheduler);
+ 
+ RealTimeScheduler::RealTimeScheduler() : cScheduler()
+@@ -44,26 +73,69 @@ void RealTimeScheduler::addCallback(int fd, ICallback *callback)
+         throw cRuntimeError("RealTimeScheduler::addCallback(): fd is invalid");
+     if (!callback)
+         throw cRuntimeError("RealTimeScheduler::addCallback(): callback must be non-nullptr");
+-    callbackEntries.push_back(Entry(fd, callback));
++    {
++        std::lock_guard<std::mutex> lk(fdMutex);
++        callbackEntries.push_back(Entry(fd, callback));
++    }
++    fdGeneration.fetch_add(1, std::memory_order_release);
+ }
+ 
+ void RealTimeScheduler::removeCallback(int fd, ICallback *callback)
+ {
+-    for (auto it = callbackEntries.begin(); it != callbackEntries.end();) {
+-        if (fd == it->fd && callback == it->callback)
+-            it = callbackEntries.erase(it);
+-        else
+-            ++it;
++    {
++        std::lock_guard<std::mutex> lk(fdMutex);
++        for (auto it = callbackEntries.begin(); it != callbackEntries.end();) {
++            if (fd == it->fd && callback == it->callback)
++                it = callbackEntries.erase(it);
++            else
++                ++it;
++        }
+     }
++    fdGeneration.fetch_add(1, std::memory_order_release);
+ }
+ 
+ void RealTimeScheduler::startRun()
+ {
+     baseTime = opp_get_monotonic_clock_nsecs();
++    lastTapPollTime = baseTime;
++    if (const char *env = getenv("INET_RTSCHED_TAP_POLL_US"))
++        tapPollIntervalNs = atoll(env) * 1000;  // 0 disables the v1 TAP-fairness poll
++    if (const char *env = getenv("INET_RTSCHED_IO_THREAD"))
++        ioThreadMode = atoi(env) != 0;          // 1 = I/O-decoupled runtime (default)
++    if (const char *env = getenv("INET_RTSCHED_DRAIN_US"))
++        drainIntervalNs = atoll(env) * 1000;    // p_drain
++    if (const char *env = getenv("INET_RTSCHED_SPIN_US"))
++        spinThresholdNs = atoll(env) * 1000;    // busy-spin window before an event
++
++    if (ioThreadMode) {
++        ring = new IngressSlot[RING_CAP];
++        ringHead.store(0); ringTail.store(0); ringDropped.store(0);
++        injMaxNs.store(0); injSumNs.store(0); injCount.store(0); ioErrno.store(0);
++        startIoThread();
++    }
+ }
+ 
+ void RealTimeScheduler::endRun()
+ {
++    if (ioThreadMode) {
++        stopIoThread();
++        int64_t c = injCount.load();
++        if (c > 0) {
++            // stderr so it survives Cmdenv express mode (EV_INFO is suppressed);
++            // this is the empirical T1 bound: worst-case external-I/O injection latency.
++            fprintf(stderr, "[RTSCHED-T1] injected %lld frames; inject latency max %.1f us, "
++                    "mean %.1f us; ring drops %llu\n",
++                    (long long)c, injMaxNs.load() / 1000.0,
++                    (injSumNs.load() / (double)c) / 1000.0,
++                    (unsigned long long)ringDropped.load());
++            EV_INFO << "RealTimeScheduler (I/O-decoupled): injected " << c
++                    << " frames; max inject latency " << injMaxNs.load() / 1000.0
++                    << " us, mean " << (injSumNs.load() / (double)c) / 1000.0
++                    << " us; ring drops " << ringDropped.load() << "\n";
++        }
++        delete[] ring;
++        ring = nullptr;
++    }
+     callbackEntries.clear();
+ }
+ 
+@@ -82,6 +154,132 @@ void RealTimeScheduler::advanceSimTime()
+     sim->setSimTime(t);
+ }
+ 
++// ---- HIL v2: I/O-decoupled real-time runtime --------------------------------
++
++void RealTimeScheduler::startIoThread()
++{
++    ioRunning.store(true, std::memory_order_release);
++    ioThread = std::thread([this]() { ioThreadLoop(); });
++}
++
++void RealTimeScheduler::stopIoThread()
++{
++    ioRunning.store(false, std::memory_order_release);
++    if (ioThread.joinable())
++        ioThread.join();
++}
++
++void RealTimeScheduler::ioThreadLoop()
++{
++#ifdef __linux__
++    // The I/O thread inherits the sim process's CPU affinity (the harness pins the
++    // sim to one core with taskset+SCHED_FIFO). Move the I/O thread OFF that core so
++    // the two threads run in parallel; otherwise the busy-spinning sim thread starves
++    // the I/O thread and TAP input backs up. Pin via env INET_RTSCHED_IO_CPU.
++    if (const char *env = getenv("INET_RTSCHED_IO_CPU")) {
++        int cpu = atoi(env);
++        cpu_set_t set; CPU_ZERO(&set); CPU_SET(cpu, &set);
++        pthread_setaffinity_np(pthread_self(), sizeof(set), &set);
++    }
++    uint32_t gen = 0xFFFFFFFFu;
++    std::vector<struct pollfd> pfds;
++    std::vector<int> fds;
++    while (ioRunning.load(std::memory_order_acquire)) {
++        uint32_t g = fdGeneration.load(std::memory_order_acquire);
++        if (g != gen) {
++            std::lock_guard<std::mutex> lk(fdMutex);
++            pfds.clear(); fds.clear();
++            for (auto& e : callbackEntries) {
++                int fl = fcntl(e.fd, F_GETFL, 0);       // make reads non-blocking so a
++                if (fl != -1)                            // POLLIN can be drained to EAGAIN
++                    fcntl(e.fd, F_SETFL, fl | O_NONBLOCK);
++                struct pollfd p; p.fd = e.fd; p.events = POLLIN; p.revents = 0;
++                pfds.push_back(p);
++                fds.push_back(e.fd);
++            }
++            gen = g;
++        }
++        if (pfds.empty()) {
++            struct timespec ts { 0, 1000000L }; nanosleep(&ts, nullptr); // 1 ms
++            continue;
++        }
++        int r = poll(pfds.data(), pfds.size(), 1 /* ms: also bounds shutdown latency */);
++        if (r <= 0)
++            continue;
++        for (size_t i = 0; i < pfds.size(); ++i) {
++            if (!(pfds[i].revents & (POLLIN | POLLERR)))
++                continue;
++            int fd = pfds[i].fd;
++            for (;;) {
++                uint8_t buf[2048];
++                ssize_t n = read(fd, buf, sizeof(buf));
++                if (n > 0) {
++                    uint32_t h = ringHead.load(std::memory_order_relaxed);
++                    uint32_t t = ringTail.load(std::memory_order_acquire);
++                    if (h - t >= RING_CAP) {           // ring full: sized so this never happens
++                        ringDropped.fetch_add(1, std::memory_order_relaxed);
++                        break;
++                    }
++                    IngressSlot& s = ring[h & (RING_CAP - 1)];
++                    int len = (int)std::min((ssize_t)sizeof(s.data), n);
++                    s.fd = fd; s.len = len; s.tArrNs = rtschedNowMonoNs();
++                    memcpy(s.data, buf, len);
++                    ringHead.store(h + 1, std::memory_order_release);
++                }
++                else if (n < 0) {
++                    if (errno == EAGAIN || errno == EWOULDBLOCK)
++                        break;                          // kernel buffer drained
++                    ioErrno.store(errno, std::memory_order_release);
++                    break;
++                }
++                else
++                    break;                              // n == 0
++            }
++        }
++    }
++#endif
++}
++
++bool RealTimeScheduler::drainIngress()
++{
++    int e = ioErrno.load(std::memory_order_acquire);
++    if (e != 0)
++        throw cRuntimeError("RealTimeScheduler I/O thread read error: %s", strerror(e));
++
++    uint32_t t = ringTail.load(std::memory_order_relaxed);
++    uint32_t h = ringHead.load(std::memory_order_acquire);
++    if (t == h)
++        return false;
++
++    advanceSimTime();
++    bool any = false;
++    while (t != h) {
++        IngressSlot& s = ring[t & (RING_CAP - 1)];
++        ICallback *cb = nullptr;
++        for (auto& en : callbackEntries)
++            if (en.fd == s.fd) { cb = en.callback; break; }
++        if (cb) {
++            if (cb->injectReadFrame(s.fd, s.data, s.len, s.tArrNs))
++                any = true;
++            int64_t lat = rtschedNowMonoNs() - s.tArrNs;
++            int64_t old = injMaxNs.load(std::memory_order_relaxed);
++            while (lat > old && !injMaxNs.compare_exchange_weak(old, lat, std::memory_order_relaxed)) {}
++            injSumNs.fetch_add(lat, std::memory_order_relaxed);
++            int64_t cnt = injCount.fetch_add(1, std::memory_order_relaxed) + 1;
++            // periodic T1 report so the empirical injection-latency bound survives
++            // even when the harness kills the sim before endRun().
++            if ((cnt % 10000) == 0)
++                fprintf(stderr, "[RTSCHED-T1] running: injected %lld; inject latency max %.1f us, "
++                        "mean %.1f us; ring drops %llu\n", (long long)cnt,
++                        injMaxNs.load() / 1000.0, (injSumNs.load() / (double)cnt) / 1000.0,
++                        (unsigned long long)ringDropped.load());
++        }
++        ++t;
++        ringTail.store(t, std::memory_order_release);
++    }
++    return any;
++}
++
+ bool RealTimeScheduler::receiveWithTimeout(int64_t timeout)
+ {
+ #ifdef __linux__
+@@ -169,23 +367,66 @@ cEvent *RealTimeScheduler::takeNextEvent()
+             targetTime = baseTime + eventSimtime.inUnit(SIMTIME_NS);
+         }
+ 
+-        // if needed, wait until that time arrives
+         int64_t curTime = opp_get_monotonic_clock_nsecs();
+ 
+-        if (targetTime > curTime) {
+-            switch (receiveUntil(targetTime)) {
+-                case -1: return nullptr; // interrupted by user
+-                case 0:  break; // nothing to do
+-                case 1:  event = sim->getFES()->peekFirst(); break; // received something
+-                default: ASSERT(false); break;
++        if (ioThreadMode) {
++            // HIL v2: the I/O thread already read the fds; here we only drain the
++            // ring and inject on the sim thread. The sim thread never touches the
++            // fds, so injection latency is bounded by p_drain regardless of lambda.
++            if (targetTime > curTime) {
++                // sim is ahead: wait until targetTime. For the last spinThresholdNs
++                // we busy-spin (draining the ring), which paces to real time precisely;
++                // for larger gaps we nanosleep in drainIntervalNs chunks so a freshly
++                // arrived frame is still injected within <= drainIntervalNs.
++                int64_t idleAccum = 0;
++                bool injected = false;
++                while (true) {
++                    if (drainIngress()) { injected = true; break; }
++                    curTime = opp_get_monotonic_clock_nsecs();
++                    int64_t remain = targetTime - curTime;
++                    if (remain <= 0)
++                        break;
++                    if (remain > spinThresholdNs) {
++                        int64_t chunk = std::min(drainIntervalNs, remain - spinThresholdNs);
++                        struct timespec ts { (time_t)(chunk / 1000000000LL), (long)(chunk % 1000000000LL) };
++                        nanosleep(&ts, nullptr);
++                        idleAccum += chunk;
++                        if (idleAccum >= UI_REFRESH_TIME) {
++                            idleAccum = 0;
++                            if (getEnvir()->idle())
++                                return nullptr;
++                        }
++                    }
++                    // else: busy-spin the final spinThresholdNs (loop re-drains and
++                    // re-reads the clock without a nanosleep syscall).
++                }
++                if (injected)
++                    event = sim->getFES()->peekFirst();
++            }
++            else {
++                // behind: inject any buffered frames (bounded), then take the event
++                if (drainIngress())
++                    continue; // FES changed; re-peek so ordering/ASSERT hold
+             }
+         }
+         else {
+-            // we're behind -- customized versions of this class may
+-            // alert if we're too much behind, whatever that means
+-            // NOTE: this is commented out because it generates too much noise by default
+-//            int64_t diffTime = curTime - targetTime;
+-//            EV_TRACE << "We are behind: " << diffTime * 1e-9 << " seconds\n";
++            // HIL v1 legacy single-thread path (INET_RTSCHED_IO_THREAD=0)
++            if (targetTime > curTime) {
++                switch (receiveUntil(targetTime)) {
++                    case -1: return nullptr; // interrupted by user
++                    case 0:  break; // nothing to do
++                    case 1:  event = sim->getFES()->peekFirst(); break; // received something
++                    default: ASSERT(false); break;
++                }
++            }
++            else if (tapPollIntervalNs > 0 && curTime - lastTapPollTime >= tapPollIntervalNs) {
++                lastTapPollTime = curTime;
++                bool any = false;
++                for (int k = 0; k < tapMaxDrainPerPoll && receiveWithTimeout(0); ++k)
++                    any = true;
++                if (any)
++                    continue; // TAP events were inserted; re-peek so ordering/ASSERT hold
++            }
+         }
+ 
+         cEvent *tmp = sim->getFES()->removeFirst();
+diff --git a/src/inet/common/scheduler/RealTimeScheduler.h b/src/inet/common/scheduler/RealTimeScheduler.h
+index 0cc3c75..7b62a08 100644
+--- a/src/inet/common/scheduler/RealTimeScheduler.h
++++ b/src/inet/common/scheduler/RealTimeScheduler.h
+@@ -13,6 +13,18 @@
+ 
+ #include "inet/common/INETDefs.h"
+ 
++// HIL v2 (I/O-decoupled real-time runtime): a dedicated I/O thread owns read() on
++// every registered TAP fd and buffers frames into a lock-free single-producer/
++// single-consumer ring; the sim thread drains the ring and injects on its own
++// thread. This makes external-I/O service latency bounded and independent of the
++// internal event rate lambda (theorem T1), instead of the single-thread mitigation
++// which polls the fds inline and is bounded only by the inter-event processing time.
++#include <atomic>
++#include <cstdint>
++#include <mutex>
++#include <thread>
++#include <vector>
++
+ namespace inet {
+ 
+ /**
+@@ -33,6 +45,16 @@ class INET_API RealTimeScheduler : public cScheduler
+          * Returns true if a new event has been inserted into the future event set.
+          */
+         virtual bool notify(int fd) = 0;
++
++        /**
++         * HIL v2: inject a frame whose bytes were already read off the fd by the
++         * I/O thread. Runs on the SIM thread (module and FES state are not
++         * thread-safe, so the I/O thread must not build packets). Returns true if
++         * an event was inserted. Default ignores it; only TAP devices override.
++         */
++        virtual bool injectReadFrame(int fd, const uint8_t *data, int len, int64_t tArrNs) {
++            (void)fd; (void)data; (void)len; (void)tArrNs; return false;
++        }
+     };
+ 
+     class INET_API Entry {
+@@ -46,6 +68,13 @@ class INET_API RealTimeScheduler : public cScheduler
+ 
+     int64_t baseTime = 0; // in nanoseconds, as returned by opp_get_monotonic_clock_nsecs()
+ 
++    // HIL v1 (single-thread fairness patch): bounded-rate inline poll of the fds
++    // when the scheduler is "behind", so a dense internal event stream can't fully
++    // starve TAP input. Kept as the INET_RTSCHED_IO_THREAD=0 fallback path.
++    int64_t lastTapPollTime = 0;         // ns, wall-clock time of the last fd poll
++    int64_t tapPollIntervalNs = 100000;  // 100 us default
++    int tapMaxDrainPerPoll = 64;         // max non-blocking reads per poll (bounds burst work)
++
+   protected:
+     class INET_API BeginSimulationEvent : public cEvent {
+       public:
+@@ -58,6 +87,41 @@ class INET_API RealTimeScheduler : public cScheduler
+   protected:
+     std::vector<Entry> callbackEntries;
+ 
++    // ---- HIL v2: I/O-decoupled real-time runtime ----------------------------
++    struct IngressSlot {
++        int fd;
++        int len;
++        int64_t tArrNs;
++        uint8_t data[2048];   // >= max Ethernet frame (1522) + 4-byte tun prefix
++    };
++    static const uint32_t RING_CAP = 4096;   // power of two; ~8.5 MB
++    IngressSlot *ring = nullptr;
++    std::atomic<uint32_t> ringHead{0};       // producer = I/O thread
++    std::atomic<uint32_t> ringTail{0};       // consumer = sim thread
++    std::atomic<uint64_t> ringDropped{0};
++
++    std::thread ioThread;
++    std::atomic<bool> ioRunning{false};
++    std::atomic<uint32_t> fdGeneration{0};   // bumped by add/removeCallback
++    std::mutex fdMutex;                       // protects callbackEntries for the I/O thread
++    std::atomic<int> ioErrno{0};             // read() error passed to the sim thread
++    bool ioThreadMode = true;                // INET_RTSCHED_IO_THREAD (default on)
++    int64_t drainIntervalNs = 100000;        // p_drain: max wall-clock between ring drains while idle
++    int64_t spinThresholdNs = 200000;        // busy-spin (not nanosleep) for the last <= this before
++                                             // an event: nanosleep granularity (~50 us on a non-RT
++                                             // kernel) oversleeps sub-100 us inter-event gaps and
++                                             // drags the sim below real time (INET_RTSCHED_SPIN_US)
++
++    // T1 empirical validation: injection latency = inject_walltime - tArr
++    std::atomic<int64_t> injMaxNs{0};
++    std::atomic<int64_t> injSumNs{0};
++    std::atomic<int64_t> injCount{0};
++
++    void startIoThread();
++    void stopIoThread();
++    void ioThreadLoop();
++    bool drainIngress();   // sim thread; returns true if any event was injected
++
+   protected:
+     virtual void advanceSimTime();
+ 
+@@ -123,4 +187,3 @@ class INET_API RealTimeScheduler : public cScheduler
+ } // namespace inet
+ 
+ #endif
+-
+diff --git a/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.cc b/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.cc
+index e08c262..7396dcd 100644
+--- a/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.cc
++++ b/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.cc
+@@ -125,8 +125,31 @@ void ExtEthernetTapDevice::closeTap()
+     }
+ }
+ 
++bool ExtEthernetTapDevice::buildAndSend(const uint8_t *buffer, int nread)
++{
++    // buffer[0..1]: tun flags, buffer[2..3]: ethertype prefix; frame starts at +4.
++    if (nread <= 4)
++        return false;
++    Packet *packet = new Packet(nullptr, makeShared<BytesChunk>(buffer + 4, nread - 4));
++    auto ethernetFcs = makeShared<EthernetFcs>();
++    ethernetFcs->setFcsMode(FCS_COMPUTED); // TODO get fcsMode from NED parameter
++    ethernetFcs->setFcs(computeEthernetFcs(packet, FCS_COMPUTED));
++    packet->insertAtBack(ethernetFcs);
++    packet->addTag<DispatchProtocolReq>()->setProtocol(&Protocol::ethernetMac);
++    packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::ethernetMac);
++    packet->setName(packetPrinter.printPacketToString(packet, packetNameFormat).c_str());
++    emit(packetReceivedSignal, packet);
++    const auto& macHeader = packet->peekAtFront<EthernetMacHeader>();
++    EV_INFO << "Received a " << packet->getDataLength() << " packet from " << macHeader->getSrc() << " to " << macHeader->getDest() << ".\n";
++    send(packet, "lowerLayerOut");
++    emit(packetSentToLowerSignal, packet);
++    numReceived++;
++    return true;
++}
++
+ bool ExtEthernetTapDevice::notify(int fd)
+ {
++    // HIL v1 single-thread path: read the fd here, then build+send.
+     Enter_Method("notify");
+     ASSERT(fd == this->fd);
+     uint8_t buffer[1 << 16];
+@@ -137,28 +160,23 @@ bool ExtEthernetTapDevice::notify(int fd)
+     }
+     else if (nread > 0) {
+         ASSERT(nread > 4);
+-        // buffer[0..1]: flags, buffer[2..3]: ethertype
+-        Packet *packet = new Packet(nullptr, makeShared<BytesChunk>(buffer + 4, nread - 4));
+-        auto ethernetFcs = makeShared<EthernetFcs>();
+-        ethernetFcs->setFcsMode(FCS_COMPUTED); // TODO get fcsMode from NED parameter
+-        ethernetFcs->setFcs(computeEthernetFcs(packet, FCS_COMPUTED));
+-        packet->insertAtBack(ethernetFcs);
+-        packet->addTag<DispatchProtocolReq>()->setProtocol(&Protocol::ethernetMac);
+-        packet->addTag<PacketProtocolTag>()->setProtocol(&Protocol::ethernetMac);
+-        packet->setName(packetPrinter.printPacketToString(packet, packetNameFormat).c_str());
+-        emit(packetReceivedSignal, packet);
+-        const auto& macHeader = packet->peekAtFront<EthernetMacHeader>();
+-        EV_INFO << "Received a " << packet->getDataLength() << " packet from " << macHeader->getSrc() << " to " << macHeader->getDest() << ".\n";
+-        send(packet, "lowerLayerOut");
+-        emit(packetSentToLowerSignal, packet);
+-        numReceived++;
+-        return true;
++        return buildAndSend(buffer, (int)nread);
+     }
+     else
+         return false;
+ }
+ 
++bool ExtEthernetTapDevice::injectReadFrame(int fd, const uint8_t *data, int len, int64_t tArrNs)
++{
++    // HIL v2 I/O-decoupled path: the I/O thread already read the bytes; build+send
++    // on the sim thread. tArrNs (frame arrival wall-clock) is used by the scheduler
++    // to measure injection latency for the T1 bound; not needed here.
++    Enter_Method("injectReadFrame");
++    ASSERT(fd == this->fd);
++    (void)tArrNs;
++    return buildAndSend(data, len);
++}
++
+ } // namespace inet
+ 
+ #endif // __linux__
+-
+diff --git a/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.h b/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.h
+index 9de1ce7..29ef231 100644
+--- a/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.h
++++ b/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.h
+@@ -39,13 +39,18 @@ class INET_API ExtEthernetTapDevice : public SimpleModule, public RealTimeSchedu
+     virtual void openTap(std::string dev);
+     virtual void closeTap();
+ 
++    // HIL v2: build an INET Packet from a raw tun frame and send it upward. Shared
++    // by notify() (single-thread read+build+send) and injectReadFrame() (bytes
++    // pre-read by the I/O thread). Runs on the sim thread. Returns true if sent.
++    virtual bool buildAndSend(const uint8_t *buffer, int nread);
++
+   public:
+     virtual ~ExtEthernetTapDevice();
+ 
+     virtual bool notify(int fd) override;
++    virtual bool injectReadFrame(int fd, const uint8_t *data, int len, int64_t tArrNs) override;
+ };
+ 
+ } // namespace inet
+ 
+ #endif
+-

@@ -1,0 +1,5549 @@
+{
+ "seed": 2513806,
+ "arm": "TwoLoss",
+ "receipt": "2513806_TwoLoss_try1",
+ "events": [
+  {
+   "seq": 1350,
+   "fault": false,
+   "nominal_shift_us": 2280.0,
+   "age_ms": 1.924827,
+   "next_standalone_ms": 10.014621,
+   "heartbeat_gap_ms": 11.939448,
+   "phase_bin": 1,
+   "piggyback": true,
+   "missed": 0,
+   "late_followers": [],
+   "held_followers": [],
+   "deadline_before_target_delivery": 0,
+   "target_latency_ms": 0.449031,
+   "target_ack_ms": [],
+   "target_attempts": 1,
+   "pre20_late": 0,
+   "window": [
+    {
+     "seq": 1330,
+     "ready_ns": 496759178910949,
+     "rx_ns": 496759179433337,
+     "ontime": true,
+     "model_departures": [
+      9908046376000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1331,
+     "ready_ns": 496759183911833,
+     "rx_ns": 496759184328371,
+     "ontime": true,
+     "model_departures": [
+      9913049557000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1332,
+     "ready_ns": 496759188917157,
+     "rx_ns": 496759189364337,
+     "ontime": true,
+     "model_departures": [
+      9918066119000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1333,
+     "ready_ns": 496759193910937,
+     "rx_ns": 496759194327708,
+     "ontime": true,
+     "model_departures": [
+      9923046580000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1334,
+     "ready_ns": 496759198913552,
+     "rx_ns": 496759199419278,
+     "ontime": true,
+     "model_departures": [
+      9928049257000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1335,
+     "ready_ns": 496759203908092,
+     "rx_ns": 496759204335739,
+     "ontime": true,
+     "model_departures": [
+      9933057730000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1336,
+     "ready_ns": 496759208911186,
+     "rx_ns": 496759209410542,
+     "ontime": true,
+     "model_departures": [
+      9938046903000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1337,
+     "ready_ns": 496759213911188,
+     "rx_ns": 496759214363022,
+     "ontime": true,
+     "model_departures": [
+      9943060954000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1338,
+     "ready_ns": 496759218915729,
+     "rx_ns": 496759219339626,
+     "ontime": true,
+     "model_departures": [
+      9948051359000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1339,
+     "ready_ns": 496759223911236,
+     "rx_ns": 496759224570733,
+     "ontime": true,
+     "model_departures": [
+      9953073227000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1340,
+     "ready_ns": 496759228912980,
+     "rx_ns": 496759229414296,
+     "ontime": true,
+     "model_departures": [
+      9958048607000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1341,
+     "ready_ns": 496759233915831,
+     "rx_ns": 496759234333485,
+     "ontime": true,
+     "model_departures": [
+      9963053708000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1342,
+     "ready_ns": 496759238910834,
+     "rx_ns": 496759239410089,
+     "ontime": true,
+     "model_departures": [
+      9968046462000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1343,
+     "ready_ns": 496759243913702,
+     "rx_ns": 496759244369345,
+     "ontime": true,
+     "model_departures": [
+      9973062620000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1344,
+     "ready_ns": 496759248911387,
+     "rx_ns": 496759249422648,
+     "ontime": true,
+     "model_departures": [
+      9978046849000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1345,
+     "ready_ns": 496759253913249,
+     "rx_ns": 496759254326396,
+     "ontime": true,
+     "model_departures": [
+      9983048925000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1346,
+     "ready_ns": 496759258910701,
+     "rx_ns": 496759259351905,
+     "ontime": true,
+     "model_departures": [
+      9988058212000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1347,
+     "ready_ns": 496759263911444,
+     "rx_ns": 496759264326159,
+     "ontime": true,
+     "model_departures": [
+      9993049740000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1348,
+     "ready_ns": 496759268911118,
+     "rx_ns": 496759269420391,
+     "ontime": true,
+     "model_departures": [
+      9998047996000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1349,
+     "ready_ns": 496759273910764,
+     "rx_ns": 496759274322546,
+     "ontime": true,
+     "model_departures": [
+      10003046419000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1350,
+     "ready_ns": 496759276631127,
+     "rx_ns": 496759277080158,
+     "ontime": true,
+     "model_departures": [
+      10005780099000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1351,
+     "ready_ns": 496759281631660,
+     "rx_ns": 496759282073715,
+     "ontime": true,
+     "model_departures": [
+      10010767127000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1352,
+     "ready_ns": 496759286633367,
+     "rx_ns": 496759287398045,
+     "ontime": true,
+     "model_departures": [
+      10015792128000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1353,
+     "ready_ns": 496759291628726,
+     "rx_ns": 496759292142785,
+     "ontime": true,
+     "model_departures": [
+      10020764371000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1354,
+     "ready_ns": 496759296633188,
+     "rx_ns": 496759297065131,
+     "ontime": true,
+     "model_departures": [
+      10025768264000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1355,
+     "ready_ns": 496759301631975,
+     "rx_ns": 496759302094014,
+     "ontime": true,
+     "model_departures": [
+      10030780668000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1356,
+     "ready_ns": 496759306631351,
+     "rx_ns": 496759307066700,
+     "ontime": true,
+     "model_departures": [
+      10035769756000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1357,
+     "ready_ns": 496759311631200,
+     "rx_ns": 496759312132173,
+     "ontime": true,
+     "model_departures": [
+      10040766259000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1358,
+     "ready_ns": 496759316631784,
+     "rx_ns": 496759317070316,
+     "ontime": true,
+     "model_departures": [
+      10045771879000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1359,
+     "ready_ns": 496759321630823,
+     "rx_ns": 496759322080866,
+     "ontime": true,
+     "model_departures": [
+      10050765651000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1360,
+     "ready_ns": 496759326635755,
+     "rx_ns": 496759327070410,
+     "ontime": true,
+     "model_departures": [
+      10055770910000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1361,
+     "ready_ns": 496759331631035,
+     "rx_ns": 496759332092037,
+     "ontime": true,
+     "model_departures": [
+      10060779430000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1362,
+     "ready_ns": 496759336631200,
+     "rx_ns": 496759337070408,
+     "ontime": true,
+     "model_departures": [
+      10065766890000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1363,
+     "ready_ns": 496759341633585,
+     "rx_ns": 496759342143738,
+     "ontime": true,
+     "model_departures": [
+      10070768583000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1364,
+     "ready_ns": 496759346628701,
+     "rx_ns": 496759347070597,
+     "ontime": true,
+     "model_departures": [
+      10075763909000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1365,
+     "ready_ns": 496759351632008,
+     "rx_ns": 496759352098377,
+     "ontime": true,
+     "model_departures": [
+      10080783042000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1366,
+     "ready_ns": 496759356631939,
+     "rx_ns": 496759357071439,
+     "ontime": true,
+     "model_departures": [
+      10085764643000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1367,
+     "ready_ns": 496759361631437,
+     "rx_ns": 496759362337039,
+     "ontime": true,
+     "model_departures": [
+      10090780256000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1368,
+     "ready_ns": 496759366631338,
+     "rx_ns": 496759367094002,
+     "ontime": true,
+     "model_departures": [
+      10095766567000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1369,
+     "ready_ns": 496759371629198,
+     "rx_ns": 496759372122689,
+     "ontime": true,
+     "model_departures": [
+      10100764423000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1370,
+     "ready_ns": 496759376633171,
+     "rx_ns": 496759377090506,
+     "ontime": true,
+     "model_departures": [
+      10105781904000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1371,
+     "ready_ns": 496759381630983,
+     "rx_ns": 496759382124330,
+     "ontime": true,
+     "model_departures": [
+      10110768392000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1372,
+     "ready_ns": 496759386637687,
+     "rx_ns": 496759387071092,
+     "ontime": true,
+     "model_departures": [
+      10115772874000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1373,
+     "ready_ns": 496759391631595,
+     "rx_ns": 496759392103707,
+     "ontime": true,
+     "model_departures": [
+      10120785315000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1374,
+     "ready_ns": 496759396633447,
+     "rx_ns": 496759397070747,
+     "ontime": true,
+     "model_departures": [
+      10125768546000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1375,
+     "ready_ns": 496759401633202,
+     "rx_ns": 496759402134637,
+     "ontime": true,
+     "model_departures": [
+      10130768400000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1376,
+     "ready_ns": 496759406635480,
+     "rx_ns": 496759407072148,
+     "ontime": true,
+     "model_departures": [
+      10135768010000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1377,
+     "ready_ns": 496759411632992,
+     "rx_ns": 496759412093848,
+     "ontime": true,
+     "model_departures": [
+      10140781392000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1378,
+     "ready_ns": 496759416631062,
+     "rx_ns": 496759417070682,
+     "ontime": true,
+     "model_departures": [
+      10145766051000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1379,
+     "ready_ns": 496759421634446,
+     "rx_ns": 496759422136128,
+     "ontime": true,
+     "model_departures": [
+      10150769668000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1380,
+     "ready_ns": 496759426628664,
+     "rx_ns": 496759427070766,
+     "ontime": true,
+     "model_departures": [
+      10155764171000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1381,
+     "ready_ns": 496759431631495,
+     "rx_ns": 496759432118033,
+     "ontime": true,
+     "model_departures": [
+      10160783193000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1382,
+     "ready_ns": 496759436631164,
+     "rx_ns": 496759437072103,
+     "ontime": true,
+     "model_departures": [
+      10165763775000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1383,
+     "ready_ns": 496759441632319,
+     "rx_ns": 496759442102769,
+     "ontime": true,
+     "model_departures": [
+      10170781199000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1384,
+     "ready_ns": 496759446631045,
+     "rx_ns": 496759447071298,
+     "ontime": true,
+     "model_departures": [
+      10175766505000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1385,
+     "ready_ns": 496759451634408,
+     "rx_ns": 496759452337094,
+     "ontime": true,
+     "model_departures": [
+      10180785713000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1386,
+     "ready_ns": 496759456634808,
+     "rx_ns": 496759457092369,
+     "ontime": true,
+     "model_departures": [
+      10185770286000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1387,
+     "ready_ns": 496759461631534,
+     "rx_ns": 496759462112533,
+     "ontime": true,
+     "model_departures": [
+      10190771311000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1388,
+     "ready_ns": 496759466631420,
+     "rx_ns": 496759467094659,
+     "ontime": true,
+     "model_departures": [
+      10195780202000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1389,
+     "ready_ns": 496759471635116,
+     "rx_ns": 496759472125022,
+     "ontime": true,
+     "model_departures": [
+      10200770137000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1390,
+     "ready_ns": 496759476634286,
+     "rx_ns": 496759477066352,
+     "ontime": true,
+     "model_departures": [
+      10205769220000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    }
+   ]
+  },
+  {
+   "seq": 1800,
+   "fault": true,
+   "nominal_shift_us": 2280.0,
+   "age_ms": 2.586714,
+   "next_standalone_ms": 2.453882,
+   "heartbeat_gap_ms": 5.040596,
+   "phase_bin": 2,
+   "piggyback": true,
+   "missed": 0,
+   "late_followers": [],
+   "held_followers": [],
+   "deadline_before_target_delivery": 0,
+   "target_latency_ms": 0.4189,
+   "target_ack_ms": [],
+   "target_attempts": 1,
+   "pre20_late": 0,
+   "window": [
+    {
+     "seq": 1780,
+     "ready_ns": 496761428911361,
+     "rx_ns": 496761429359546,
+     "ontime": true,
+     "model_departures": [
+      12158065790000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1781,
+     "ready_ns": 496761433910949,
+     "rx_ns": 496761434329112,
+     "ontime": true,
+     "model_departures": [
+      12163046420000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1782,
+     "ready_ns": 496761438911573,
+     "rx_ns": 496761439424082,
+     "ontime": true,
+     "model_departures": [
+      12168047342000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1783,
+     "ready_ns": 496761443908380,
+     "rx_ns": 496761444341639,
+     "ontime": true,
+     "model_departures": [
+      12173057096000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1784,
+     "ready_ns": 496761448911538,
+     "rx_ns": 496761449378002,
+     "ontime": true,
+     "model_departures": [
+      12178064603000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1785,
+     "ready_ns": 496761453911007,
+     "rx_ns": 496761454326500,
+     "ontime": true,
+     "model_departures": [
+      12183044528000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1786,
+     "ready_ns": 496761458912257,
+     "rx_ns": 496761459647245,
+     "ontime": true,
+     "model_departures": [
+      12188061277000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1787,
+     "ready_ns": 496761463911336,
+     "rx_ns": 496761464353413,
+     "ontime": true,
+     "model_departures": [
+      12193046891000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1788,
+     "ready_ns": 496761468911098,
+     "rx_ns": 496761469399785,
+     "ontime": true,
+     "model_departures": [
+      12198046618000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1789,
+     "ready_ns": 496761473914199,
+     "rx_ns": 496761474375351,
+     "ontime": true,
+     "model_departures": [
+      12203070259000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1790,
+     "ready_ns": 496761478910892,
+     "rx_ns": 496761479425449,
+     "ontime": true,
+     "model_departures": [
+      12208046244000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1791,
+     "ready_ns": 496761483911360,
+     "rx_ns": 496761484331549,
+     "ontime": true,
+     "model_departures": [
+      12213051458000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1792,
+     "ready_ns": 496761488911607,
+     "rx_ns": 496761489359947,
+     "ontime": true,
+     "model_departures": [
+      12218060606000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1793,
+     "ready_ns": 496761493913390,
+     "rx_ns": 496761494328126,
+     "ontime": true,
+     "model_departures": [
+      12223048762000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1794,
+     "ready_ns": 496761498911780,
+     "rx_ns": 496761499433645,
+     "ontime": true,
+     "model_departures": [
+      12228047307000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1795,
+     "ready_ns": 496761503911050,
+     "rx_ns": 496761504331311,
+     "ontime": true,
+     "model_departures": [
+      12233046484000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1796,
+     "ready_ns": 496761508911330,
+     "rx_ns": 496761509360417,
+     "ontime": true,
+     "model_departures": [
+      12238060841000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1797,
+     "ready_ns": 496761513911358,
+     "rx_ns": 496761514326031,
+     "ontime": true,
+     "model_departures": [
+      12243046863000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1798,
+     "ready_ns": 496761518911094,
+     "rx_ns": 496761519644980,
+     "ontime": true,
+     "model_departures": [
+      12248060209000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1799,
+     "ready_ns": 496761523919626,
+     "rx_ns": 496761524361790,
+     "ontime": true,
+     "model_departures": [
+      12253056142000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1800,
+     "ready_ns": 496761526596439,
+     "rx_ns": 496761527015339,
+     "ontime": true,
+     "model_departures": [
+      12255732655000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1801,
+     "ready_ns": 496761531633406,
+     "rx_ns": 496761532103760,
+     "ontime": true,
+     "model_departures": [
+      12260781836000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1802,
+     "ready_ns": 496761536634357,
+     "rx_ns": 496761537080669,
+     "ontime": true,
+     "model_departures": [
+      12265769704000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1803,
+     "ready_ns": 496761541632361,
+     "rx_ns": 496761542119311,
+     "ontime": true,
+     "model_departures": [
+      12270770582000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1804,
+     "ready_ns": 496761546632110,
+     "rx_ns": 496761547302725,
+     "ontime": true,
+     "model_departures": [
+      12275788508000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1805,
+     "ready_ns": 496761551631269,
+     "rx_ns": 496761552188261,
+     "ontime": true,
+     "model_departures": [
+      12280766607000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1806,
+     "ready_ns": 496761556631541,
+     "rx_ns": 496761557080303,
+     "ontime": true,
+     "model_departures": [
+      12285766990000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1807,
+     "ready_ns": 496761561637076,
+     "rx_ns": 496761562116423,
+     "ontime": true,
+     "model_departures": [
+      12290772286000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1808,
+     "ready_ns": 496761566635278,
+     "rx_ns": 496761567089408,
+     "ontime": true,
+     "model_departures": [
+      12295784814000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1809,
+     "ready_ns": 496761571631154,
+     "rx_ns": 496761572145793,
+     "ontime": true,
+     "model_departures": [
+      12300764563000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1810,
+     "ready_ns": 496761576631231,
+     "rx_ns": 496761577072450,
+     "ontime": true,
+     "model_departures": [
+      12305766188000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1811,
+     "ready_ns": 496761581631105,
+     "rx_ns": 496761582125692,
+     "ontime": true,
+     "model_departures": [
+      12310766281000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1812,
+     "ready_ns": 496761586639735,
+     "rx_ns": 496761587071265,
+     "ontime": true,
+     "model_departures": [
+      12315774887000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1813,
+     "ready_ns": 496761591632051,
+     "rx_ns": 496761592092467,
+     "ontime": true,
+     "model_departures": [
+      12320784354000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1814,
+     "ready_ns": 496761596631020,
+     "rx_ns": 496761597072180,
+     "ontime": true,
+     "model_departures": [
+      12325763607000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1815,
+     "ready_ns": 496761601631082,
+     "rx_ns": 496761602139248,
+     "ontime": true,
+     "model_departures": [
+      12330766820000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1816,
+     "ready_ns": 496761606631385,
+     "rx_ns": 496761607071429,
+     "ontime": true,
+     "model_departures": [
+      12335766549000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1817,
+     "ready_ns": 496761611633668,
+     "rx_ns": 496761612121598,
+     "ontime": true,
+     "model_departures": [
+      12340784896000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1818,
+     "ready_ns": 496761616634294,
+     "rx_ns": 496761617100370,
+     "ontime": true,
+     "model_departures": [
+      12345769353000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1819,
+     "ready_ns": 496761621631069,
+     "rx_ns": 496761622129832,
+     "ontime": true,
+     "model_departures": [
+      12350768552000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1820,
+     "ready_ns": 496761626631760,
+     "rx_ns": 496761627267816,
+     "ontime": true,
+     "model_departures": [
+      12355788535000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1821,
+     "ready_ns": 496761631631202,
+     "rx_ns": 496761632129153,
+     "ontime": true,
+     "model_departures": [
+      12360766584000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1822,
+     "ready_ns": 496761636633637,
+     "rx_ns": 496761637064046,
+     "ontime": true,
+     "model_departures": [
+      12365771511000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1823,
+     "ready_ns": 496761641631215,
+     "rx_ns": 496761642111971,
+     "ontime": true,
+     "model_departures": [
+      12370766295000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1824,
+     "ready_ns": 496761646631268,
+     "rx_ns": 496761647092506,
+     "ontime": true,
+     "model_departures": [
+      12375781545000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1825,
+     "ready_ns": 496761651631072,
+     "rx_ns": 496761652138854,
+     "ontime": true,
+     "model_departures": [
+      12380766543000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1826,
+     "ready_ns": 496761656635813,
+     "rx_ns": 496761657072035,
+     "ontime": true,
+     "model_departures": [
+      12385770955000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1827,
+     "ready_ns": 496761661631532,
+     "rx_ns": 496761662129272,
+     "ontime": true,
+     "model_departures": [
+      12390766651000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1828,
+     "ready_ns": 496761666629739,
+     "rx_ns": 496761667072074,
+     "ontime": true,
+     "model_departures": [
+      12395765268000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1829,
+     "ready_ns": 496761671631773,
+     "rx_ns": 496761672097021,
+     "ontime": true,
+     "model_departures": [
+      12400784211000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1830,
+     "ready_ns": 496761676630803,
+     "rx_ns": 496761677091593,
+     "ontime": true,
+     "model_departures": [
+      12405767531000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1831,
+     "ready_ns": 496761681631071,
+     "rx_ns": 496761682163257,
+     "ontime": true,
+     "model_departures": [
+      12410768001000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1832,
+     "ready_ns": 496761686631079,
+     "rx_ns": 496761687148005,
+     "ontime": true,
+     "model_departures": [
+      12415769261000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1833,
+     "ready_ns": 496761691631128,
+     "rx_ns": 496761692144100,
+     "ontime": true,
+     "model_departures": [
+      12420765260000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1834,
+     "ready_ns": 496761696634152,
+     "rx_ns": 496761697116471,
+     "ontime": true,
+     "model_departures": [
+      12425781861000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1835,
+     "ready_ns": 496761701630690,
+     "rx_ns": 496761702147312,
+     "ontime": true,
+     "model_departures": [
+      12430765224000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1836,
+     "ready_ns": 496761706631127,
+     "rx_ns": 496761707328993,
+     "ontime": true,
+     "model_departures": [
+      12435785957000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1837,
+     "ready_ns": 496761711631049,
+     "rx_ns": 496761712171026,
+     "ontime": true,
+     "model_departures": [
+      12440770311000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1838,
+     "ready_ns": 496761716633912,
+     "rx_ns": 496761717083702,
+     "ontime": true,
+     "model_departures": [
+      12445767967000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1839,
+     "ready_ns": 496761721631936,
+     "rx_ns": 496761722124420,
+     "ontime": true,
+     "model_departures": [
+      12450777984000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 1840,
+     "ready_ns": 496761726595785,
+     "rx_ns": 496761727083829,
+     "ontime": true,
+     "model_departures": [
+      12455727322000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    }
+   ]
+  },
+  {
+   "seq": 2250,
+   "fault": false,
+   "nominal_shift_us": 3500.0,
+   "age_ms": 1.004164,
+   "next_standalone_ms": 4.077849,
+   "heartbeat_gap_ms": 5.082013,
+   "phase_bin": 0,
+   "piggyback": true,
+   "missed": 0,
+   "late_followers": [],
+   "held_followers": [],
+   "deadline_before_target_delivery": 0,
+   "target_latency_ms": 0.426576,
+   "target_ack_ms": [],
+   "target_attempts": 1,
+   "pre20_late": 0,
+   "window": [
+    {
+     "seq": 2230,
+     "ready_ns": 496763680051672,
+     "rx_ns": 496763680523927,
+     "ontime": true,
+     "model_departures": [
+      14409193445000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2231,
+     "ready_ns": 496763685054812,
+     "rx_ns": 496763685518089,
+     "ontime": true,
+     "model_departures": [
+      14414193812000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2232,
+     "ready_ns": 496763690052856,
+     "rx_ns": 496763690501464,
+     "ontime": true,
+     "model_departures": [
+      14419181284000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2233,
+     "ready_ns": 496763695053587,
+     "rx_ns": 496763695526326,
+     "ontime": true,
+     "model_departures": [
+      14424188996000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2234,
+     "ready_ns": 496763700051899,
+     "rx_ns": 496763700484530,
+     "ontime": true,
+     "model_departures": [
+      14429183105000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2235,
+     "ready_ns": 496763705053955,
+     "rx_ns": 496763705519205,
+     "ontime": true,
+     "model_departures": [
+      14434196123000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2236,
+     "ready_ns": 496763710052309,
+     "rx_ns": 496763710480663,
+     "ontime": true,
+     "model_departures": [
+      14439179928000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2237,
+     "ready_ns": 496763715053100,
+     "rx_ns": 496763715529328,
+     "ontime": true,
+     "model_departures": [
+      14444182154000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2238,
+     "ready_ns": 496763720051884,
+     "rx_ns": 496763720481276,
+     "ontime": true,
+     "model_departures": [
+      14449180063000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2239,
+     "ready_ns": 496763725052348,
+     "rx_ns": 496763725522255,
+     "ontime": true,
+     "model_departures": [
+      14454194420000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2240,
+     "ready_ns": 496763730054985,
+     "rx_ns": 496763730509917,
+     "ontime": true,
+     "model_departures": [
+      14459184517000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2241,
+     "ready_ns": 496763735052830,
+     "rx_ns": 496763735728151,
+     "ontime": true,
+     "model_departures": [
+      14464194943000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2242,
+     "ready_ns": 496763740055629,
+     "rx_ns": 496763740523708,
+     "ontime": true,
+     "model_departures": [
+      14469184363000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2243,
+     "ready_ns": 496763745052380,
+     "rx_ns": 496763745502490,
+     "ontime": true,
+     "model_departures": [
+      14474180749000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2244,
+     "ready_ns": 496763750055806,
+     "rx_ns": 496763750531753,
+     "ontime": true,
+     "model_departures": [
+      14479199174000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2245,
+     "ready_ns": 496763755053701,
+     "rx_ns": 496763755509249,
+     "ontime": true,
+     "model_departures": [
+      14484194837000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2246,
+     "ready_ns": 496763760052198,
+     "rx_ns": 496763760496045,
+     "ontime": true,
+     "model_departures": [
+      14489182971000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2247,
+     "ready_ns": 496763765052771,
+     "rx_ns": 496763765522893,
+     "ontime": true,
+     "model_departures": [
+      14494181043000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2248,
+     "ready_ns": 496763770055833,
+     "rx_ns": 496763770477015,
+     "ontime": true,
+     "model_departures": [
+      14499184569000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2249,
+     "ready_ns": 496763775054585,
+     "rx_ns": 496763775510587,
+     "ontime": true,
+     "model_departures": [
+      14504197057000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2250,
+     "ready_ns": 496763776630825,
+     "rx_ns": 496763777057401,
+     "ontime": true,
+     "model_departures": [
+      14505767250000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2251,
+     "ready_ns": 496763781597364,
+     "rx_ns": 496763782070198,
+     "ontime": true,
+     "model_departures": [
+      14510733250000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2252,
+     "ready_ns": 496763786631614,
+     "rx_ns": 496763787161932,
+     "ontime": true,
+     "model_departures": [
+      14515781294000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2253,
+     "ready_ns": 496763791631355,
+     "rx_ns": 496763792098618,
+     "ontime": true,
+     "model_departures": [
+      14520767131000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2254,
+     "ready_ns": 496763796631443,
+     "rx_ns": 496763797071996,
+     "ontime": true,
+     "model_departures": [
+      14525767608000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2255,
+     "ready_ns": 496763801628504,
+     "rx_ns": 496763802344449,
+     "ontime": true,
+     "model_departures": [
+      14530785970000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2256,
+     "ready_ns": 496763806631394,
+     "rx_ns": 496763807091340,
+     "ontime": true,
+     "model_departures": [
+      14535766622000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2257,
+     "ready_ns": 496763811631995,
+     "rx_ns": 496763812106364,
+     "ontime": true,
+     "model_departures": [
+      14540765274000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2258,
+     "ready_ns": 496763816631395,
+     "rx_ns": 496763817090565,
+     "ontime": true,
+     "model_departures": [
+      14545781504000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2259,
+     "ready_ns": 496763821631301,
+     "rx_ns": 496763822136601,
+     "ontime": true,
+     "model_departures": [
+      14550766315000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2260,
+     "ready_ns": 496763826629436,
+     "rx_ns": 496763827069714,
+     "ontime": true,
+     "model_departures": [
+      14555764751000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2261,
+     "ready_ns": 496763831633604,
+     "rx_ns": 496763832095220,
+     "ontime": true,
+     "model_departures": [
+      14560785683000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2262,
+     "ready_ns": 496763836632131,
+     "rx_ns": 496763837072404,
+     "ontime": true,
+     "model_departures": [
+      14565764871000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2263,
+     "ready_ns": 496763841631619,
+     "rx_ns": 496763842139978,
+     "ontime": true,
+     "model_departures": [
+      14570766961000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2264,
+     "ready_ns": 496763846631889,
+     "rx_ns": 496763847072238,
+     "ontime": true,
+     "model_departures": [
+      14575767278000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2265,
+     "ready_ns": 496763851633612,
+     "rx_ns": 496763852092677,
+     "ontime": true,
+     "model_departures": [
+      14580784513000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2266,
+     "ready_ns": 496763856635688,
+     "rx_ns": 496763857073606,
+     "ontime": true,
+     "model_departures": [
+      14585771159000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2267,
+     "ready_ns": 496763861637740,
+     "rx_ns": 496763862145772,
+     "ontime": true,
+     "model_departures": [
+      14590770087000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2268,
+     "ready_ns": 496763866631641,
+     "rx_ns": 496763867078124,
+     "ontime": true,
+     "model_departures": [
+      14595767223000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2269,
+     "ready_ns": 496763871631222,
+     "rx_ns": 496763872129206,
+     "ontime": true,
+     "model_departures": [
+      14600780494000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2270,
+     "ready_ns": 496763876633975,
+     "rx_ns": 496763877072533,
+     "ontime": true,
+     "model_departures": [
+      14605769410000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2271,
+     "ready_ns": 496763881632461,
+     "rx_ns": 496763882093696,
+     "ontime": true,
+     "model_departures": [
+      14610778732000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2272,
+     "ready_ns": 496763886631130,
+     "rx_ns": 496763887074328,
+     "ontime": true,
+     "model_departures": [
+      14615766319000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2273,
+     "ready_ns": 496763891632389,
+     "rx_ns": 496763892337295,
+     "ontime": true,
+     "model_departures": [
+      14620781550000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2274,
+     "ready_ns": 496763896631236,
+     "rx_ns": 496763897098321,
+     "ontime": true,
+     "model_departures": [
+      14625766815000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2275,
+     "ready_ns": 496763901631437,
+     "rx_ns": 496763902118443,
+     "ontime": true,
+     "model_departures": [
+      14630766579000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2276,
+     "ready_ns": 496763906628813,
+     "rx_ns": 496763907089293,
+     "ontime": true,
+     "model_departures": [
+      14635778897000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2277,
+     "ready_ns": 496763911633144,
+     "rx_ns": 496763912121683,
+     "ontime": true,
+     "model_departures": [
+      14640768823000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2278,
+     "ready_ns": 496763916632411,
+     "rx_ns": 496763917069641,
+     "ontime": true,
+     "model_departures": [
+      14645765040000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2279,
+     "ready_ns": 496763921631257,
+     "rx_ns": 496763922117154,
+     "ontime": true,
+     "model_departures": [
+      14650769625000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2280,
+     "ready_ns": 496763926631457,
+     "rx_ns": 496763927098629,
+     "ontime": true,
+     "model_departures": [
+      14655780050000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2281,
+     "ready_ns": 496763931631236,
+     "rx_ns": 496763932136638,
+     "ontime": true,
+     "model_departures": [
+      14660766348000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2282,
+     "ready_ns": 496763936630876,
+     "rx_ns": 496763937072463,
+     "ontime": true,
+     "model_departures": [
+      14665766349000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2283,
+     "ready_ns": 496763941631319,
+     "rx_ns": 496763942094285,
+     "ontime": true,
+     "model_departures": [
+      14670780478000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2284,
+     "ready_ns": 496763946631319,
+     "rx_ns": 496763947073436,
+     "ontime": true,
+     "model_departures": [
+      14675767303000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2285,
+     "ready_ns": 496763951634526,
+     "rx_ns": 496763952129850,
+     "ontime": true,
+     "model_departures": [
+      14680770177000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2286,
+     "ready_ns": 496763956634347,
+     "rx_ns": 496763957072503,
+     "ontime": true,
+     "model_departures": [
+      14685769533000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2287,
+     "ready_ns": 496763961628567,
+     "rx_ns": 496763962123692,
+     "ontime": true,
+     "model_departures": [
+      14690763797000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2288,
+     "ready_ns": 496763966631228,
+     "rx_ns": 496763967073919,
+     "ontime": true,
+     "model_departures": [
+      14695772806000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2289,
+     "ready_ns": 496763971631270,
+     "rx_ns": 496763972105193,
+     "ontime": true,
+     "model_departures": [
+      14700779973000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2290,
+     "ready_ns": 496763976631540,
+     "rx_ns": 496763977077575,
+     "ontime": true,
+     "model_departures": [
+      14705766960000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    }
+   ]
+  },
+  {
+   "seq": 2700,
+   "fault": true,
+   "nominal_shift_us": 3500.0,
+   "age_ms": 0.902825,
+   "next_standalone_ms": 4.175144,
+   "heartbeat_gap_ms": 5.077969,
+   "phase_bin": 0,
+   "piggyback": true,
+   "missed": 0,
+   "late_followers": [],
+   "held_followers": [],
+   "deadline_before_target_delivery": 0,
+   "target_latency_ms": 0.519965,
+   "target_ack_ms": [],
+   "target_attempts": 1,
+   "pre20_late": 0,
+   "window": [
+    {
+     "seq": 2680,
+     "ready_ns": 496765930055025,
+     "rx_ns": 496765930493072,
+     "ontime": true,
+     "model_departures": [
+      16659184602000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2681,
+     "ready_ns": 496765935055103,
+     "rx_ns": 496765935525011,
+     "ontime": true,
+     "model_departures": [
+      16664183805000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2682,
+     "ready_ns": 496765940051961,
+     "rx_ns": 496765940485872,
+     "ontime": true,
+     "model_departures": [
+      16669183999000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2683,
+     "ready_ns": 496765945056173,
+     "rx_ns": 496765945513861,
+     "ontime": true,
+     "model_departures": [
+      16674198477000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2684,
+     "ready_ns": 496765950053165,
+     "rx_ns": 496765950489900,
+     "ontime": true,
+     "model_departures": [
+      16679180749000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2685,
+     "ready_ns": 496765955051633,
+     "rx_ns": 496765955529240,
+     "ontime": true,
+     "model_departures": [
+      16684180227000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2686,
+     "ready_ns": 496765960052602,
+     "rx_ns": 496765960487080,
+     "ontime": true,
+     "model_departures": [
+      16689181390000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2687,
+     "ready_ns": 496765965056108,
+     "rx_ns": 496765965518910,
+     "ontime": true,
+     "model_departures": [
+      16694198933000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2688,
+     "ready_ns": 496765970055891,
+     "rx_ns": 496765970507961,
+     "ontime": true,
+     "model_departures": [
+      16699184903000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2689,
+     "ready_ns": 496765975052420,
+     "rx_ns": 496765975726788,
+     "ontime": true,
+     "model_departures": [
+      16704193516000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2690,
+     "ready_ns": 496765980055361,
+     "rx_ns": 496765980752379,
+     "ontime": true,
+     "model_departures": [
+      16709198975000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2691,
+     "ready_ns": 496765985056149,
+     "rx_ns": 496765985489778,
+     "ontime": true,
+     "model_departures": [
+      16714199202000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2692,
+     "ready_ns": 496765990060668,
+     "rx_ns": 496765990487501,
+     "ontime": true,
+     "model_departures": [
+      16719200701000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2693,
+     "ready_ns": 496765995057771,
+     "rx_ns": 496765995622572,
+     "ontime": true,
+     "model_departures": [
+      16724219740000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2694,
+     "ready_ns": 496766000054990,
+     "rx_ns": 496766000558098,
+     "ontime": true,
+     "model_departures": [
+      16729196082000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2695,
+     "ready_ns": 496766005060271,
+     "rx_ns": 496766005503627,
+     "ontime": true,
+     "model_departures": [
+      16734213721000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2696,
+     "ready_ns": 496766010054914,
+     "rx_ns": 496766010514139,
+     "ontime": true,
+     "model_departures": [
+      16739200671000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2697,
+     "ready_ns": 496766015055432,
+     "rx_ns": 496766015513346,
+     "ontime": true,
+     "model_departures": [
+      16744196742000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2698,
+     "ready_ns": 496766020056662,
+     "rx_ns": 496766020539121,
+     "ontime": true,
+     "model_departures": [
+      16749197853000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2699,
+     "ready_ns": 496766025056443,
+     "rx_ns": 496766025514878,
+     "ontime": true,
+     "model_departures": [
+      16754196868000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2700,
+     "ready_ns": 496766026631403,
+     "rx_ns": 496766027151368,
+     "ontime": true,
+     "model_departures": [
+      16755779337000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2701,
+     "ready_ns": 496766031632054,
+     "rx_ns": 496766032148288,
+     "ontime": true,
+     "model_departures": [
+      16760767048000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2702,
+     "ready_ns": 496766036630987,
+     "rx_ns": 496766037099701,
+     "ontime": true,
+     "model_departures": [
+      16765764987000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2703,
+     "ready_ns": 496766041628699,
+     "rx_ns": 496766042373622,
+     "ontime": true,
+     "model_departures": [
+      16770781526000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2704,
+     "ready_ns": 496766046631231,
+     "rx_ns": 496766047106775,
+     "ontime": true,
+     "model_departures": [
+      16775765697000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2705,
+     "ready_ns": 496766051631222,
+     "rx_ns": 496766052144648,
+     "ontime": true,
+     "model_departures": [
+      16780770980000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2706,
+     "ready_ns": 496766056631091,
+     "rx_ns": 496766057087835,
+     "ontime": true,
+     "model_departures": [
+      16785778960000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2707,
+     "ready_ns": 496766061633598,
+     "rx_ns": 496766062154133,
+     "ontime": true,
+     "model_departures": [
+      16790768204000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2708,
+     "ready_ns": 496766066633287,
+     "rx_ns": 496766067091747,
+     "ontime": true,
+     "model_departures": [
+      16795767244000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2709,
+     "ready_ns": 496766071631194,
+     "rx_ns": 496766072144240,
+     "ontime": true,
+     "model_departures": [
+      16800765191000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2710,
+     "ready_ns": 496766076631391,
+     "rx_ns": 496766077071673,
+     "ontime": true,
+     "model_departures": [
+      16805768629000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2711,
+     "ready_ns": 496766081633632,
+     "rx_ns": 496766082098680,
+     "ontime": true,
+     "model_departures": [
+      16810782519000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2712,
+     "ready_ns": 496766086633348,
+     "rx_ns": 496766087071832,
+     "ontime": true,
+     "model_departures": [
+      16815768723000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2713,
+     "ready_ns": 496766091634591,
+     "rx_ns": 496766092137550,
+     "ontime": true,
+     "model_departures": [
+      16820769941000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2714,
+     "ready_ns": 496766096632083,
+     "rx_ns": 496766097072184,
+     "ontime": true,
+     "model_departures": [
+      16825771427000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2715,
+     "ready_ns": 496766101631185,
+     "rx_ns": 496766102095020,
+     "ontime": true,
+     "model_departures": [
+      16830781306000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2716,
+     "ready_ns": 496766106631023,
+     "rx_ns": 496766107073010,
+     "ontime": true,
+     "model_departures": [
+      16835763684000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2717,
+     "ready_ns": 496766111631256,
+     "rx_ns": 496766112336035,
+     "ontime": true,
+     "model_departures": [
+      16840780297000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2718,
+     "ready_ns": 496766116631707,
+     "rx_ns": 496766117096287,
+     "ontime": true,
+     "model_departures": [
+      16845767512000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2719,
+     "ready_ns": 496766121632247,
+     "rx_ns": 496766122114365,
+     "ontime": true,
+     "model_departures": [
+      16850767316000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2720,
+     "ready_ns": 496766126636561,
+     "rx_ns": 496766127089872,
+     "ontime": true,
+     "model_departures": [
+      16855785729000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2721,
+     "ready_ns": 496766131632200,
+     "rx_ns": 496766132117636,
+     "ontime": true,
+     "model_departures": [
+      16860767301000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2722,
+     "ready_ns": 496766136632433,
+     "rx_ns": 496766137069634,
+     "ontime": true,
+     "model_departures": [
+      16865768225000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2723,
+     "ready_ns": 496766141631616,
+     "rx_ns": 496766142098999,
+     "ontime": true,
+     "model_departures": [
+      16870780482000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2724,
+     "ready_ns": 496766146630990,
+     "rx_ns": 496766147071475,
+     "ontime": true,
+     "model_departures": [
+      16875766102000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2725,
+     "ready_ns": 496766151634289,
+     "rx_ns": 496766152094969,
+     "ontime": true,
+     "model_departures": [
+      16880769660000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2726,
+     "ready_ns": 496766156631278,
+     "rx_ns": 496766157071448,
+     "ontime": true,
+     "model_departures": [
+      16885769245000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2727,
+     "ready_ns": 496766161637578,
+     "rx_ns": 496766162095509,
+     "ontime": true,
+     "model_departures": [
+      16890786272000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2728,
+     "ready_ns": 496766166631024,
+     "rx_ns": 496766167072633,
+     "ontime": true,
+     "model_departures": [
+      16895766096000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2729,
+     "ready_ns": 496766171631385,
+     "rx_ns": 496766172139695,
+     "ontime": true,
+     "model_departures": [
+      16900766924000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2730,
+     "ready_ns": 496766176632095,
+     "rx_ns": 496766177073177,
+     "ontime": true,
+     "model_departures": [
+      16905767687000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2731,
+     "ready_ns": 496766181632073,
+     "rx_ns": 496766182126431,
+     "ontime": true,
+     "model_departures": [
+      16910780554000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2732,
+     "ready_ns": 496766186631193,
+     "rx_ns": 496766187071367,
+     "ontime": true,
+     "model_departures": [
+      16915763928000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2733,
+     "ready_ns": 496766191631761,
+     "rx_ns": 496766192093659,
+     "ontime": true,
+     "model_departures": [
+      16920780611000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2734,
+     "ready_ns": 496766196631199,
+     "rx_ns": 496766197072213,
+     "ontime": true,
+     "model_departures": [
+      16925766920000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2735,
+     "ready_ns": 496766201628931,
+     "rx_ns": 496766202343986,
+     "ontime": true,
+     "model_departures": [
+      16930780293000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2736,
+     "ready_ns": 496766206631660,
+     "rx_ns": 496766207098364,
+     "ontime": true,
+     "model_departures": [
+      16935766809000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2737,
+     "ready_ns": 496766211633496,
+     "rx_ns": 496766212108729,
+     "ontime": true,
+     "model_departures": [
+      16940766277000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2738,
+     "ready_ns": 496766216631531,
+     "rx_ns": 496766217093774,
+     "ontime": true,
+     "model_departures": [
+      16945780715000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2739,
+     "ready_ns": 496766221631823,
+     "rx_ns": 496766222137576,
+     "ontime": true,
+     "model_departures": [
+      16950767107000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 2740,
+     "ready_ns": 496766226633640,
+     "rx_ns": 496766227065507,
+     "ontime": true,
+     "model_departures": [
+      16955768828000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    }
+   ]
+  },
+  {
+   "seq": 3150,
+   "fault": false,
+   "nominal_shift_us": 1080.0,
+   "age_ms": 3.591169,
+   "next_standalone_ms": 1.47227,
+   "heartbeat_gap_ms": 5.063439,
+   "phase_bin": 2,
+   "piggyback": true,
+   "missed": 0,
+   "late_followers": [],
+   "held_followers": [],
+   "deadline_before_target_delivery": 0,
+   "target_latency_ms": 0.444143,
+   "target_ack_ms": [],
+   "target_attempts": 1,
+   "pre20_late": 0,
+   "window": [
+    {
+     "seq": 3130,
+     "ready_ns": 496768177711567,
+     "rx_ns": 496768178201478,
+     "ontime": true,
+     "model_departures": [
+      18906818709000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3131,
+     "ready_ns": 496768182711067,
+     "rx_ns": 496768183186531,
+     "ontime": true,
+     "model_departures": [
+      18911860479000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3132,
+     "ready_ns": 496768187711087,
+     "rx_ns": 496768188236809,
+     "ontime": true,
+     "model_departures": [
+      18916847021000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3133,
+     "ready_ns": 496768192712614,
+     "rx_ns": 496768193169876,
+     "ontime": true,
+     "model_departures": [
+      18921848611000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3134,
+     "ready_ns": 496768197714836,
+     "rx_ns": 496768198215344,
+     "ontime": true,
+     "model_departures": [
+      18926864625000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3135,
+     "ready_ns": 496768202711590,
+     "rx_ns": 496768203156773,
+     "ontime": true,
+     "model_departures": [
+      18931850023000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3136,
+     "ready_ns": 496768207711145,
+     "rx_ns": 496768208218853,
+     "ontime": true,
+     "model_departures": [
+      18936846882000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3137,
+     "ready_ns": 496768212711181,
+     "rx_ns": 496768213188709,
+     "ontime": true,
+     "model_departures": [
+      18941846420000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3138,
+     "ready_ns": 496768217714541,
+     "rx_ns": 496768218213998,
+     "ontime": true,
+     "model_departures": [
+      18946855214000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3139,
+     "ready_ns": 496768222710966,
+     "rx_ns": 496768223186768,
+     "ontime": true,
+     "model_departures": [
+      18951862571000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3140,
+     "ready_ns": 496768227711123,
+     "rx_ns": 496768228187450,
+     "ontime": true,
+     "model_departures": [
+      18956846794000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3141,
+     "ready_ns": 496768232711008,
+     "rx_ns": 496768233161297,
+     "ontime": true,
+     "model_departures": [
+      18961846160000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3142,
+     "ready_ns": 496768237711772,
+     "rx_ns": 496768238205898,
+     "ontime": true,
+     "model_departures": [
+      18966861039000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3143,
+     "ready_ns": 496768242710701,
+     "rx_ns": 496768243157652,
+     "ontime": true,
+     "model_departures": [
+      18971846247000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3144,
+     "ready_ns": 496768247708771,
+     "rx_ns": 496768248437171,
+     "ontime": true,
+     "model_departures": [
+      18976858243000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3145,
+     "ready_ns": 496768252712566,
+     "rx_ns": 496768253190465,
+     "ontime": true,
+     "model_departures": [
+      18981847794000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3146,
+     "ready_ns": 496768257711020,
+     "rx_ns": 496768258102591,
+     "ontime": true,
+     "model_departures": [
+      18986813483000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3147,
+     "ready_ns": 496768262711790,
+     "rx_ns": 496768263149066,
+     "ontime": true,
+     "model_departures": [
+      18991861048000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3148,
+     "ready_ns": 496768267711199,
+     "rx_ns": 496768268201271,
+     "ontime": true,
+     "model_departures": [
+      18996846634000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3149,
+     "ready_ns": 496768272711207,
+     "rx_ns": 496768273171212,
+     "ontime": true,
+     "model_departures": [
+      19001847574000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3150,
+     "ready_ns": 496768276632022,
+     "rx_ns": 496768277076165,
+     "ontime": true,
+     "model_departures": [
+      19005768738000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3151,
+     "ready_ns": 496768281629490,
+     "rx_ns": 496768282108369,
+     "ontime": true,
+     "model_departures": [
+      19010783733000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3152,
+     "ready_ns": 496768286632729,
+     "rx_ns": 496768287072122,
+     "ontime": true,
+     "model_departures": [
+      19015768542000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3153,
+     "ready_ns": 496768291631617,
+     "rx_ns": 496768292346982,
+     "ontime": true,
+     "model_departures": [
+      19020780600000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3154,
+     "ready_ns": 496768296631506,
+     "rx_ns": 496768297095893,
+     "ontime": true,
+     "model_departures": [
+      19025769325000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3155,
+     "ready_ns": 496768301631652,
+     "rx_ns": 496768302120779,
+     "ontime": true,
+     "model_departures": [
+      19030767062000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3156,
+     "ready_ns": 496768306634342,
+     "rx_ns": 496768307090077,
+     "ontime": true,
+     "model_departures": [
+      19035786201000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3157,
+     "ready_ns": 496768311632728,
+     "rx_ns": 496768312118312,
+     "ontime": true,
+     "model_departures": [
+      19040768237000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3158,
+     "ready_ns": 496768316631280,
+     "rx_ns": 496768317067972,
+     "ontime": true,
+     "model_departures": [
+      19045768847000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3159,
+     "ready_ns": 496768321631432,
+     "rx_ns": 496768322094920,
+     "ontime": true,
+     "model_departures": [
+      19050780099000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3160,
+     "ready_ns": 496768326631117,
+     "rx_ns": 496768327071907,
+     "ontime": true,
+     "model_departures": [
+      19055766270000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3161,
+     "ready_ns": 496768331633631,
+     "rx_ns": 496768332147038,
+     "ontime": true,
+     "model_departures": [
+      19060769391000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3162,
+     "ready_ns": 496768336638105,
+     "rx_ns": 496768337071806,
+     "ontime": true,
+     "model_departures": [
+      19065773895000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3163,
+     "ready_ns": 496768341631985,
+     "rx_ns": 496768342097821,
+     "ontime": true,
+     "model_departures": [
+      19070782698000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3164,
+     "ready_ns": 496768346634142,
+     "rx_ns": 496768347071651,
+     "ontime": true,
+     "model_departures": [
+      19075769695000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3165,
+     "ready_ns": 496768351631727,
+     "rx_ns": 496768352343672,
+     "ontime": true,
+     "model_departures": [
+      19080780817000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3166,
+     "ready_ns": 496768356631194,
+     "rx_ns": 496768357097225,
+     "ontime": true,
+     "model_departures": [
+      19085766348000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3167,
+     "ready_ns": 496768361632275,
+     "rx_ns": 496768362111650,
+     "ontime": true,
+     "model_departures": [
+      19090767704000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3168,
+     "ready_ns": 496768366632771,
+     "rx_ns": 496768367089378,
+     "ontime": true,
+     "model_departures": [
+      19095786679000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3169,
+     "ready_ns": 496768371631176,
+     "rx_ns": 496768372119353,
+     "ontime": true,
+     "model_departures": [
+      19100766674000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3170,
+     "ready_ns": 496768376631219,
+     "rx_ns": 496768377069925,
+     "ontime": true,
+     "model_departures": [
+      19105769250000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3171,
+     "ready_ns": 496768381631248,
+     "rx_ns": 496768382101757,
+     "ontime": true,
+     "model_departures": [
+      19110780010000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3172,
+     "ready_ns": 496768386634255,
+     "rx_ns": 496768387071980,
+     "ontime": true,
+     "model_departures": [
+      19115769463000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3173,
+     "ready_ns": 496768391635443,
+     "rx_ns": 496768392096267,
+     "ontime": true,
+     "model_departures": [
+      19120770823000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3174,
+     "ready_ns": 496768396631584,
+     "rx_ns": 496768397074548,
+     "ontime": true,
+     "model_departures": [
+      19125769347000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3175,
+     "ready_ns": 496768401632254,
+     "rx_ns": 496768402128043,
+     "ontime": true,
+     "model_departures": [
+      19130789542000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3176,
+     "ready_ns": 496768406632969,
+     "rx_ns": 496768407201234,
+     "ontime": true,
+     "model_departures": [
+      19135786368000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3177,
+     "ready_ns": 496768411632808,
+     "rx_ns": 496768412191090,
+     "ontime": true,
+     "model_departures": [
+      19140776485000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3178,
+     "ready_ns": 496768416640308,
+     "rx_ns": 496768417252272,
+     "ontime": true,
+     "model_departures": [
+      19145793762000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3179,
+     "ready_ns": 496768421633895,
+     "rx_ns": 496768422183820,
+     "ontime": true,
+     "model_departures": [
+      19150795546000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3180,
+     "ready_ns": 496768426633716,
+     "rx_ns": 496768427224770,
+     "ontime": true,
+     "model_departures": [
+      19155787222000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3181,
+     "ready_ns": 496768431632712,
+     "rx_ns": 496768432154476,
+     "ontime": true,
+     "model_departures": [
+      19160777019000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3182,
+     "ready_ns": 496768436632460,
+     "rx_ns": 496768437095317,
+     "ontime": true,
+     "model_departures": [
+      19165784162000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3183,
+     "ready_ns": 496768441628901,
+     "rx_ns": 496768442122933,
+     "ontime": true,
+     "model_departures": [
+      19170764231000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3184,
+     "ready_ns": 496768446633077,
+     "rx_ns": 496768447499008,
+     "ontime": true,
+     "model_departures": [
+      19175797920000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3185,
+     "ready_ns": 496768451632717,
+     "rx_ns": 496768452202864,
+     "ontime": true,
+     "model_departures": [
+      19180779892000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3186,
+     "ready_ns": 496768456633558,
+     "rx_ns": 496768457232447,
+     "ontime": true,
+     "model_departures": [
+      19185794042000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3187,
+     "ready_ns": 496768461633434,
+     "rx_ns": 496768462187850,
+     "ontime": true,
+     "model_departures": [
+      19190799296000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3188,
+     "ready_ns": 496768466634372,
+     "rx_ns": 496768467090861,
+     "ontime": true,
+     "model_departures": [
+      19195770448000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3189,
+     "ready_ns": 496768471635635,
+     "rx_ns": 496768472125438,
+     "ontime": true,
+     "model_departures": [
+      19200771266000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3190,
+     "ready_ns": 496768476631441,
+     "rx_ns": 496768477098135,
+     "ontime": true,
+     "model_departures": [
+      19205780716000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    }
+   ]
+  },
+  {
+   "seq": 3600,
+   "fault": true,
+   "nominal_shift_us": 1080.0,
+   "age_ms": 3.809457,
+   "next_standalone_ms": 1.29284,
+   "heartbeat_gap_ms": 5.102297,
+   "phase_bin": 3,
+   "piggyback": true,
+   "missed": 0,
+   "late_followers": [],
+   "held_followers": [],
+   "deadline_before_target_delivery": 0,
+   "target_latency_ms": 0.435028,
+   "target_ack_ms": [],
+   "target_attempts": 1,
+   "pre20_late": 0,
+   "window": [
+    {
+     "seq": 3580,
+     "ready_ns": 496770427710733,
+     "rx_ns": 496770428178659,
+     "ontime": true,
+     "model_departures": [
+      21156859610000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3581,
+     "ready_ns": 496770432713222,
+     "rx_ns": 496770433150636,
+     "ontime": true,
+     "model_departures": [
+      21161848480000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3582,
+     "ready_ns": 496770437711606,
+     "rx_ns": 496770438430132,
+     "ontime": true,
+     "model_departures": [
+      21166861095000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3583,
+     "ready_ns": 496770442711017,
+     "rx_ns": 496770443188827,
+     "ontime": true,
+     "model_departures": [
+      21171849224000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3584,
+     "ready_ns": 496770447711170,
+     "rx_ns": 496770448225473,
+     "ontime": true,
+     "model_departures": [
+      21176850566000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3585,
+     "ready_ns": 496770452710852,
+     "rx_ns": 496770453181472,
+     "ontime": true,
+     "model_departures": [
+      21181860051000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3586,
+     "ready_ns": 496770457710776,
+     "rx_ns": 496770458230387,
+     "ontime": true,
+     "model_departures": [
+      21186846691000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3587,
+     "ready_ns": 496770462710635,
+     "rx_ns": 496770463170853,
+     "ontime": true,
+     "model_departures": [
+      21191845744000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3588,
+     "ready_ns": 496770467710902,
+     "rx_ns": 496770468214963,
+     "ontime": true,
+     "model_departures": [
+      21196866406000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3589,
+     "ready_ns": 496770472713495,
+     "rx_ns": 496770473151328,
+     "ontime": true,
+     "model_departures": [
+      21201849448000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3590,
+     "ready_ns": 496770477711441,
+     "rx_ns": 496770478217245,
+     "ontime": true,
+     "model_departures": [
+      21206847905000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3591,
+     "ready_ns": 496770482711286,
+     "rx_ns": 496770483190396,
+     "ontime": true,
+     "model_departures": [
+      21211846441000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3592,
+     "ready_ns": 496770487713057,
+     "rx_ns": 496770488212923,
+     "ontime": true,
+     "model_departures": [
+      21216850140000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3593,
+     "ready_ns": 496770492713528,
+     "rx_ns": 496770493185307,
+     "ontime": true,
+     "model_departures": [
+      21221866474000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3594,
+     "ready_ns": 496770497711609,
+     "rx_ns": 496770498217684,
+     "ontime": true,
+     "model_departures": [
+      21226849922000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3595,
+     "ready_ns": 496770502714948,
+     "rx_ns": 496770503174401,
+     "ontime": true,
+     "model_departures": [
+      21231850406000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3596,
+     "ready_ns": 496770507711134,
+     "rx_ns": 496770508217124,
+     "ontime": true,
+     "model_departures": [
+      21236865007000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3597,
+     "ready_ns": 496770512710666,
+     "rx_ns": 496770513157068,
+     "ontime": true,
+     "model_departures": [
+      21241846113000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3598,
+     "ready_ns": 496770517711455,
+     "rx_ns": 496770518440556,
+     "ontime": true,
+     "model_departures": [
+      21246858725000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3599,
+     "ready_ns": 496770522711142,
+     "rx_ns": 496770523197964,
+     "ontime": true,
+     "model_departures": [
+      21251846888000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3600,
+     "ready_ns": 496770526634306,
+     "rx_ns": 496770527069334,
+     "ontime": true,
+     "model_departures": [
+      21255761415000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3601,
+     "ready_ns": 496770531632773,
+     "rx_ns": 496770532198923,
+     "ontime": true,
+     "model_departures": [
+      21260792720000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3602,
+     "ready_ns": 496770536633315,
+     "rx_ns": 496770537230989,
+     "ontime": true,
+     "model_departures": [
+      21265785111000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3603,
+     "ready_ns": 496770541633718,
+     "rx_ns": 496770542188736,
+     "ontime": true,
+     "model_departures": [
+      21270779367000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3604,
+     "ready_ns": 496770546636444,
+     "rx_ns": 496770547588968,
+     "ontime": true,
+     "model_departures": [
+      21275818505000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3605,
+     "ready_ns": 496770551632578,
+     "rx_ns": 496770552208382,
+     "ontime": true,
+     "model_departures": [
+      21280779865000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3606,
+     "ready_ns": 496770556634857,
+     "rx_ns": 496770557199770,
+     "ontime": true,
+     "model_departures": [
+      21285784517000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3607,
+     "ready_ns": 496770561631501,
+     "rx_ns": 496770562161548,
+     "ontime": true,
+     "model_departures": [
+      21290784885000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3608,
+     "ready_ns": 496770566632380,
+     "rx_ns": 496770567091276,
+     "ontime": true,
+     "model_departures": [
+      21295768991000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3609,
+     "ready_ns": 496770571631386,
+     "rx_ns": 496770572140904,
+     "ontime": true,
+     "model_departures": [
+      21300767900000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3610,
+     "ready_ns": 496770576631982,
+     "rx_ns": 496770577205649,
+     "ontime": true,
+     "model_departures": [
+      21305788647000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3611,
+     "ready_ns": 496770581633780,
+     "rx_ns": 496770582168257,
+     "ontime": true,
+     "model_departures": [
+      21310779247000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3612,
+     "ready_ns": 496770586634088,
+     "rx_ns": 496770587269053,
+     "ontime": true,
+     "model_departures": [
+      21315788400000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3613,
+     "ready_ns": 496770591632460,
+     "rx_ns": 496770592140655,
+     "ontime": true,
+     "model_departures": [
+      21320771613000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3614,
+     "ready_ns": 496770596631646,
+     "rx_ns": 496770597122438,
+     "ontime": true,
+     "model_departures": [
+      21325767350000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3615,
+     "ready_ns": 496770601631546,
+     "rx_ns": 496770602124463,
+     "ontime": true,
+     "model_departures": [
+      21330766963000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3616,
+     "ready_ns": 496770606634128,
+     "rx_ns": 496770607098187,
+     "ontime": true,
+     "model_departures": [
+      21335786459000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3617,
+     "ready_ns": 496770611631161,
+     "rx_ns": 496770612114001,
+     "ontime": true,
+     "model_departures": [
+      21340766954000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3618,
+     "ready_ns": 496770616632260,
+     "rx_ns": 496770617408459,
+     "ontime": true,
+     "model_departures": [
+      21345795696000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3619,
+     "ready_ns": 496770621631171,
+     "rx_ns": 496770622142257,
+     "ontime": true,
+     "model_departures": [
+      21350766957000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3620,
+     "ready_ns": 496770626634644,
+     "rx_ns": 496770627062896,
+     "ontime": true,
+     "model_departures": [
+      21355769852000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3621,
+     "ready_ns": 496770631631886,
+     "rx_ns": 496770632095135,
+     "ontime": true,
+     "model_departures": [
+      21360778707000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3622,
+     "ready_ns": 496770636631258,
+     "rx_ns": 496770637071858,
+     "ontime": true,
+     "model_departures": [
+      21365768614000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3623,
+     "ready_ns": 496770641636883,
+     "rx_ns": 496770642131461,
+     "ontime": true,
+     "model_departures": [
+      21370773180000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3624,
+     "ready_ns": 496770646631228,
+     "rx_ns": 496770647071182,
+     "ontime": true,
+     "model_departures": [
+      21375770962000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3625,
+     "ready_ns": 496770651632330,
+     "rx_ns": 496770652096136,
+     "ontime": true,
+     "model_departures": [
+      21380780989000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3626,
+     "ready_ns": 496770656629193,
+     "rx_ns": 496770657071913,
+     "ontime": true,
+     "model_departures": [
+      21385764451000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3627,
+     "ready_ns": 496770661631590,
+     "rx_ns": 496770662132004,
+     "ontime": true,
+     "model_departures": [
+      21390771608000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3628,
+     "ready_ns": 496770666631706,
+     "rx_ns": 496770667072549,
+     "ontime": true,
+     "model_departures": [
+      21395764237000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3629,
+     "ready_ns": 496770671631420,
+     "rx_ns": 496770672092978,
+     "ontime": true,
+     "model_departures": [
+      21400780278000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3630,
+     "ready_ns": 496770676631392,
+     "rx_ns": 496770677072746,
+     "ontime": true,
+     "model_departures": [
+      21405786222000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3631,
+     "ready_ns": 496770681633321,
+     "rx_ns": 496770682137907,
+     "ontime": true,
+     "model_departures": [
+      21410768714000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3632,
+     "ready_ns": 496770686631471,
+     "rx_ns": 496770687072013,
+     "ontime": true,
+     "model_departures": [
+      21415768183000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3633,
+     "ready_ns": 496770691632379,
+     "rx_ns": 496770692121967,
+     "ontime": true,
+     "model_departures": [
+      21420770150000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3634,
+     "ready_ns": 496770696631603,
+     "rx_ns": 496770697099028,
+     "ontime": true,
+     "model_departures": [
+      21425780681000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3635,
+     "ready_ns": 496770701631337,
+     "rx_ns": 496770702124975,
+     "ontime": true,
+     "model_departures": [
+      21430766475000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3636,
+     "ready_ns": 496770706634226,
+     "rx_ns": 496770707318593,
+     "ontime": true,
+     "model_departures": [
+      21435787708000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3637,
+     "ready_ns": 496770711631938,
+     "rx_ns": 496770712135214,
+     "ontime": true,
+     "model_departures": [
+      21440767944000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3638,
+     "ready_ns": 496770716631475,
+     "rx_ns": 496770717066590,
+     "ontime": true,
+     "model_departures": [
+      21445769199000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3639,
+     "ready_ns": 496770721631319,
+     "rx_ns": 496770722095509,
+     "ontime": true,
+     "model_departures": [
+      21450780777000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 3640,
+     "ready_ns": 496770726637519,
+     "rx_ns": 496770727063417,
+     "ontime": true,
+     "model_departures": [
+      21455772546000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    }
+   ]
+  },
+  {
+   "seq": 4050,
+   "fault": false,
+   "nominal_shift_us": 0.0,
+   "age_ms": 4.851106,
+   "next_standalone_ms": 0.204856,
+   "heartbeat_gap_ms": 5.055962,
+   "phase_bin": 3,
+   "piggyback": true,
+   "missed": 0,
+   "late_followers": [],
+   "held_followers": [],
+   "deadline_before_target_delivery": 0,
+   "target_latency_ms": 0.459255,
+   "target_ack_ms": [],
+   "target_attempts": 1,
+   "pre20_late": 0,
+   "window": [
+    {
+     "seq": 4030,
+     "ready_ns": 496772676633124,
+     "rx_ns": 496772677210662,
+     "ontime": true,
+     "model_departures": [
+      23405776528000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4031,
+     "ready_ns": 496772681635740,
+     "rx_ns": 496772682178872,
+     "ontime": true,
+     "model_departures": [
+      23410772312000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4032,
+     "ready_ns": 496772686636220,
+     "rx_ns": 496772687156011,
+     "ontime": true,
+     "model_departures": [
+      23415782337000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4033,
+     "ready_ns": 496772691631624,
+     "rx_ns": 496772692132529,
+     "ontime": true,
+     "model_departures": [
+      23420759173000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4034,
+     "ready_ns": 496772696631752,
+     "rx_ns": 496772697091409,
+     "ontime": true,
+     "model_departures": [
+      23425778064000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4035,
+     "ready_ns": 496772701632501,
+     "rx_ns": 496772702185449,
+     "ontime": true,
+     "model_departures": [
+      23430767814000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4036,
+     "ready_ns": 496772706638827,
+     "rx_ns": 496772707227888,
+     "ontime": true,
+     "model_departures": [
+      23435783444000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4037,
+     "ready_ns": 496772711634341,
+     "rx_ns": 496772712173007,
+     "ontime": true,
+     "model_departures": [
+      23440768347000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4038,
+     "ready_ns": 496772716632703,
+     "rx_ns": 496772717178145,
+     "ontime": true,
+     "model_departures": [
+      23445786317000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4039,
+     "ready_ns": 496772721631514,
+     "rx_ns": 496772722152858,
+     "ontime": true,
+     "model_departures": [
+      23450754058000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4040,
+     "ready_ns": 496772726631457,
+     "rx_ns": 496772727069861,
+     "ontime": true,
+     "model_departures": [
+      23455755935000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4041,
+     "ready_ns": 496772731631345,
+     "rx_ns": 496772732092202,
+     "ontime": true,
+     "model_departures": [
+      23460776333000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4042,
+     "ready_ns": 496772736629803,
+     "rx_ns": 496772737068425,
+     "ontime": true,
+     "model_departures": [
+      23465755150000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4043,
+     "ready_ns": 496772741634751,
+     "rx_ns": 496772742140529,
+     "ontime": true,
+     "model_departures": [
+      23470762005000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4044,
+     "ready_ns": 496772746631278,
+     "rx_ns": 496772747067856,
+     "ontime": true,
+     "model_departures": [
+      23475757982000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4045,
+     "ready_ns": 496772751631422,
+     "rx_ns": 496772752099698,
+     "ontime": true,
+     "model_departures": [
+      23480769854000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4046,
+     "ready_ns": 496772756631804,
+     "rx_ns": 496772757069313,
+     "ontime": true,
+     "model_departures": [
+      23485756354000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4047,
+     "ready_ns": 496772761634143,
+     "rx_ns": 496772762341433,
+     "ontime": true,
+     "model_departures": [
+      23490776371000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4048,
+     "ready_ns": 496772766635207,
+     "rx_ns": 496772767091397,
+     "ontime": true,
+     "model_departures": [
+      23495760566000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4049,
+     "ready_ns": 496772771632017,
+     "rx_ns": 496772772104748,
+     "ontime": true,
+     "model_departures": [
+      23500759698000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4050,
+     "ready_ns": 496772776631595,
+     "rx_ns": 496772777090850,
+     "ontime": true,
+     "model_departures": [
+      23505773685000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4051,
+     "ready_ns": 496772781634995,
+     "rx_ns": 496772782130356,
+     "ontime": true,
+     "model_departures": [
+      23510759376000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4052,
+     "ready_ns": 496772786633831,
+     "rx_ns": 496772787071981,
+     "ontime": true,
+     "model_departures": [
+      23515758371000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4053,
+     "ready_ns": 496772791632217,
+     "rx_ns": 496772792105042,
+     "ontime": true,
+     "model_departures": [
+      23520767404000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4054,
+     "ready_ns": 496772796630965,
+     "rx_ns": 496772797071419,
+     "ontime": true,
+     "model_departures": [
+      23525755741000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4055,
+     "ready_ns": 496772801631125,
+     "rx_ns": 496772802127765,
+     "ontime": true,
+     "model_departures": [
+      23530755797000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4056,
+     "ready_ns": 496772806631742,
+     "rx_ns": 496772807072303,
+     "ontime": true,
+     "model_departures": [
+      23535756155000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4057,
+     "ready_ns": 496772811632467,
+     "rx_ns": 496772812104686,
+     "ontime": true,
+     "model_departures": [
+      23540771067000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4058,
+     "ready_ns": 496772816628504,
+     "rx_ns": 496772817069061,
+     "ontime": true,
+     "model_departures": [
+      23545752715000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4059,
+     "ready_ns": 496772821637076,
+     "rx_ns": 496772822137963,
+     "ontime": true,
+     "model_departures": [
+      23550764234000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4060,
+     "ready_ns": 496772826631680,
+     "rx_ns": 496772827069290,
+     "ontime": true,
+     "model_departures": [
+      23555753763000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4061,
+     "ready_ns": 496772831631824,
+     "rx_ns": 496772832113317,
+     "ontime": true,
+     "model_departures": [
+      23560770110000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4062,
+     "ready_ns": 496772836631502,
+     "rx_ns": 496772837074837,
+     "ontime": true,
+     "model_departures": [
+      23565756562000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4063,
+     "ready_ns": 496772841636939,
+     "rx_ns": 496772842104729,
+     "ontime": true,
+     "model_departures": [
+      23570777180000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4064,
+     "ready_ns": 496772846635292,
+     "rx_ns": 496772847068011,
+     "ontime": true,
+     "model_departures": [
+      23575759946000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4065,
+     "ready_ns": 496772851631352,
+     "rx_ns": 496772852338334,
+     "ontime": true,
+     "model_departures": [
+      23580769593000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4066,
+     "ready_ns": 496772856631229,
+     "rx_ns": 496772857093258,
+     "ontime": true,
+     "model_departures": [
+      23585756324000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4067,
+     "ready_ns": 496772861631705,
+     "rx_ns": 496772862114927,
+     "ontime": true,
+     "model_departures": [
+      23590756959000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4068,
+     "ready_ns": 496772866633616,
+     "rx_ns": 496772867092246,
+     "ontime": true,
+     "model_departures": [
+      23595772105000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4069,
+     "ready_ns": 496772871633181,
+     "rx_ns": 496772872118499,
+     "ontime": true,
+     "model_departures": [
+      23600757848000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4070,
+     "ready_ns": 496772876644338,
+     "rx_ns": 496772877082211,
+     "ontime": true,
+     "model_departures": [
+      23605771646000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4071,
+     "ready_ns": 496772881630966,
+     "rx_ns": 496772882118601,
+     "ontime": true,
+     "model_departures": [
+      23610768426000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4072,
+     "ready_ns": 496772886631023,
+     "rx_ns": 496772887089458,
+     "ontime": true,
+     "model_departures": [
+      23615754579000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4073,
+     "ready_ns": 496772891631070,
+     "rx_ns": 496772892152969,
+     "ontime": true,
+     "model_departures": [
+      23620755154000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4074,
+     "ready_ns": 496772896628394,
+     "rx_ns": 496772897088982,
+     "ontime": true,
+     "model_departures": [
+      23625751944000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4075,
+     "ready_ns": 496772901632408,
+     "rx_ns": 496772902117694,
+     "ontime": true,
+     "model_departures": [
+      23630772439000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4076,
+     "ready_ns": 496772906634696,
+     "rx_ns": 496772907095943,
+     "ontime": true,
+     "model_departures": [
+      23635756123000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4077,
+     "ready_ns": 496772911631858,
+     "rx_ns": 496772912365502,
+     "ontime": true,
+     "model_departures": [
+      23640768844000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4078,
+     "ready_ns": 496772916631956,
+     "rx_ns": 496772917110840,
+     "ontime": true,
+     "model_departures": [
+      23645755614000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4079,
+     "ready_ns": 496772921633374,
+     "rx_ns": 496772922142152,
+     "ontime": true,
+     "model_departures": [
+      23650763386000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4080,
+     "ready_ns": 496772926630930,
+     "rx_ns": 496772927081267,
+     "ontime": true,
+     "model_departures": [
+      23655766256000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4081,
+     "ready_ns": 496772931631247,
+     "rx_ns": 496772932160386,
+     "ontime": true,
+     "model_departures": [
+      23660757453000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4082,
+     "ready_ns": 496772936631107,
+     "rx_ns": 496772937081031,
+     "ontime": true,
+     "model_departures": [
+      23665754623000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4083,
+     "ready_ns": 496772941631072,
+     "rx_ns": 496772942195836,
+     "ontime": true,
+     "model_departures": [
+      23670754837000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4084,
+     "ready_ns": 496772946633196,
+     "rx_ns": 496772947163513,
+     "ontime": true,
+     "model_departures": [
+      23675770823000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4085,
+     "ready_ns": 496772951632991,
+     "rx_ns": 496772952170063,
+     "ontime": true,
+     "model_departures": [
+      23680757647000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4086,
+     "ready_ns": 496772956631039,
+     "rx_ns": 496772957093560,
+     "ontime": true,
+     "model_departures": [
+      23685754594000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4087,
+     "ready_ns": 496772961632043,
+     "rx_ns": 496772962123524,
+     "ontime": true,
+     "model_departures": [
+      23690769258000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4088,
+     "ready_ns": 496772966630604,
+     "rx_ns": 496772967085249,
+     "ontime": true,
+     "model_departures": [
+      23695755669000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4089,
+     "ready_ns": 496772971630899,
+     "rx_ns": 496772972364782,
+     "ontime": true,
+     "model_departures": [
+      23700768628000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4090,
+     "ready_ns": 496772976632687,
+     "rx_ns": 496772977094501,
+     "ontime": true,
+     "model_departures": [
+      23705761713000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    }
+   ]
+  },
+  {
+   "seq": 4500,
+   "fault": true,
+   "nominal_shift_us": 0.0,
+   "age_ms": 9.405375,
+   "next_standalone_ms": 5.019009,
+   "heartbeat_gap_ms": 14.424384,
+   "phase_bin": 4,
+   "piggyback": true,
+   "missed": 0,
+   "late_followers": [],
+   "held_followers": [],
+   "deadline_before_target_delivery": 0,
+   "target_latency_ms": 0.428597,
+   "target_ack_ms": [],
+   "target_attempts": 1,
+   "pre20_late": 0,
+   "window": [
+    {
+     "seq": 4480,
+     "ready_ns": 496774926631569,
+     "rx_ns": 496774927073614,
+     "ontime": true,
+     "model_departures": [
+      25655756348000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4481,
+     "ready_ns": 496774931596436,
+     "rx_ns": 496774932105502,
+     "ontime": true,
+     "model_departures": [
+      25660734165000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4482,
+     "ready_ns": 496774936631000,
+     "rx_ns": 496774937069327,
+     "ontime": true,
+     "model_departures": [
+      25665757376000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4483,
+     "ready_ns": 496774941632142,
+     "rx_ns": 496774942084358,
+     "ontime": true,
+     "model_departures": [
+      25670757074000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4484,
+     "ready_ns": 496774946632078,
+     "rx_ns": 496774947040180,
+     "ontime": true,
+     "model_departures": [
+      25675756816000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4485,
+     "ready_ns": 496774951628883,
+     "rx_ns": 496774952107987,
+     "ontime": true,
+     "model_departures": [
+      25680753219000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4486,
+     "ready_ns": 496774956631750,
+     "rx_ns": 496774957069273,
+     "ontime": true,
+     "model_departures": [
+      25685756665000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4487,
+     "ready_ns": 496774961631112,
+     "rx_ns": 496774962092289,
+     "ontime": true,
+     "model_departures": [
+      25690769639000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4488,
+     "ready_ns": 496774966631402,
+     "rx_ns": 496774967070212,
+     "ontime": true,
+     "model_departures": [
+      25695763310000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4489,
+     "ready_ns": 496774971632024,
+     "rx_ns": 496774972340808,
+     "ontime": true,
+     "model_departures": [
+      25700770485000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4490,
+     "ready_ns": 496774976633480,
+     "rx_ns": 496774977095044,
+     "ontime": true,
+     "model_departures": [
+      25705758550000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4491,
+     "ready_ns": 496774981631192,
+     "rx_ns": 496774982121512,
+     "ontime": true,
+     "model_departures": [
+      25710755675000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4492,
+     "ready_ns": 496774986631835,
+     "rx_ns": 496774987092075,
+     "ontime": true,
+     "model_departures": [
+      25715775497000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4493,
+     "ready_ns": 496774991632185,
+     "rx_ns": 496774992118239,
+     "ontime": true,
+     "model_departures": [
+      25720756560000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4494,
+     "ready_ns": 496774996631300,
+     "rx_ns": 496774997064116,
+     "ontime": true,
+     "model_departures": [
+      25725762455000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4495,
+     "ready_ns": 496775001634118,
+     "rx_ns": 496775002092506,
+     "ontime": true,
+     "model_departures": [
+      25730774734000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4496,
+     "ready_ns": 496775006631570,
+     "rx_ns": 496775007068948,
+     "ontime": true,
+     "model_departures": [
+      25735756017000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4497,
+     "ready_ns": 496775011631217,
+     "rx_ns": 496775012162977,
+     "ontime": true,
+     "model_departures": [
+      25740758330000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4498,
+     "ready_ns": 496775016631064,
+     "rx_ns": 496775017070545,
+     "ontime": true,
+     "model_departures": [
+      25745752660000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4499,
+     "ready_ns": 496775021632827,
+     "rx_ns": 496775022093413,
+     "ontime": true,
+     "model_departures": [
+      25750776199000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4500,
+     "ready_ns": 496775026630908,
+     "rx_ns": 496775027059505,
+     "ontime": true,
+     "model_departures": [
+      25755755403000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4501,
+     "ready_ns": 496775031631324,
+     "rx_ns": 496775032338973,
+     "ontime": true,
+     "model_departures": [
+      25760771820000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4502,
+     "ready_ns": 496775036632551,
+     "rx_ns": 496775037095683,
+     "ontime": true,
+     "model_departures": [
+      25765757266000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4503,
+     "ready_ns": 496775041631577,
+     "rx_ns": 496775042063335,
+     "ontime": true,
+     "model_departures": [
+      25770762654000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4504,
+     "ready_ns": 496775046632612,
+     "rx_ns": 496775047127571,
+     "ontime": true,
+     "model_departures": [
+      25775774391000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4505,
+     "ready_ns": 496775051630904,
+     "rx_ns": 496775052112016,
+     "ontime": true,
+     "model_departures": [
+      25780756291000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4506,
+     "ready_ns": 496775056629249,
+     "rx_ns": 496775057093155,
+     "ontime": true,
+     "model_departures": [
+      25785753663000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4507,
+     "ready_ns": 496775061633897,
+     "rx_ns": 496775062111573,
+     "ontime": true,
+     "model_departures": [
+      25790758649000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4508,
+     "ready_ns": 496775066631105,
+     "rx_ns": 496775067092942,
+     "ontime": true,
+     "model_departures": [
+      25795769426000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4509,
+     "ready_ns": 496775071630945,
+     "rx_ns": 496775072130954,
+     "ontime": true,
+     "model_departures": [
+      25800754557000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4510,
+     "ready_ns": 496775076631319,
+     "rx_ns": 496775077063278,
+     "ontime": true,
+     "model_departures": [
+      25805756234000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4511,
+     "ready_ns": 496775081631583,
+     "rx_ns": 496775082102598,
+     "ontime": true,
+     "model_departures": [
+      25810774049000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4512,
+     "ready_ns": 496775086631817,
+     "rx_ns": 496775087076093,
+     "ontime": true,
+     "model_departures": [
+      25815756538000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4513,
+     "ready_ns": 496775091631257,
+     "rx_ns": 496775092130941,
+     "ontime": true,
+     "model_departures": [
+      25820755764000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4514,
+     "ready_ns": 496775096631329,
+     "rx_ns": 496775097069317,
+     "ontime": true,
+     "model_departures": [
+      25825757462000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4515,
+     "ready_ns": 496775101633563,
+     "rx_ns": 496775102122378,
+     "ontime": true,
+     "model_departures": [
+      25830758259000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4516,
+     "ready_ns": 496775106631287,
+     "rx_ns": 496775107069315,
+     "ontime": true,
+     "model_departures": [
+      25835756095000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4517,
+     "ready_ns": 496775111639471,
+     "rx_ns": 496775112098800,
+     "ontime": true,
+     "model_departures": [
+      25840780985000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4518,
+     "ready_ns": 496775116631059,
+     "rx_ns": 496775117072273,
+     "ontime": true,
+     "model_departures": [
+      25845755269000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4519,
+     "ready_ns": 496775121632126,
+     "rx_ns": 496775122364274,
+     "ontime": true,
+     "model_departures": [
+      25850770760000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4520,
+     "ready_ns": 496775126631506,
+     "rx_ns": 496775127093201,
+     "ontime": true,
+     "model_departures": [
+      25855756713000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4521,
+     "ready_ns": 496775131595894,
+     "rx_ns": 496775132004956,
+     "ontime": true,
+     "model_departures": [
+      25860720031000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4522,
+     "ready_ns": 496775136633407,
+     "rx_ns": 496775137093602,
+     "ontime": true,
+     "model_departures": [
+      25865774149000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4523,
+     "ready_ns": 496775141633828,
+     "rx_ns": 496775142070254,
+     "ontime": true,
+     "model_departures": [
+      25870758224000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4524,
+     "ready_ns": 496775146631613,
+     "rx_ns": 496775147086919,
+     "ontime": true,
+     "model_departures": [
+      25875758490000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4525,
+     "ready_ns": 496775151631244,
+     "rx_ns": 496775152107082,
+     "ontime": true,
+     "model_departures": [
+      25880759816000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4526,
+     "ready_ns": 496775156631930,
+     "rx_ns": 496775157068983,
+     "ontime": true,
+     "model_departures": [
+      25885756525000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4527,
+     "ready_ns": 496775161635588,
+     "rx_ns": 496775162093572,
+     "ontime": true,
+     "model_departures": [
+      25890775700000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4528,
+     "ready_ns": 496775166631915,
+     "rx_ns": 496775167068678,
+     "ontime": true,
+     "model_departures": [
+      25895757244000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4529,
+     "ready_ns": 496775171631174,
+     "rx_ns": 496775172123956,
+     "ontime": true,
+     "model_departures": [
+      25900757983000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4530,
+     "ready_ns": 496775176631220,
+     "rx_ns": 496775177068261,
+     "ontime": true,
+     "model_departures": [
+      25905755797000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4531,
+     "ready_ns": 496775181631752,
+     "rx_ns": 496775182088904,
+     "ontime": true,
+     "model_departures": [
+      25910769991000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4532,
+     "ready_ns": 496775186631441,
+     "rx_ns": 496775187068313,
+     "ontime": true,
+     "model_departures": [
+      25915755973000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4533,
+     "ready_ns": 496775191629271,
+     "rx_ns": 496775192337051,
+     "ontime": true,
+     "model_departures": [
+      25920768192000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4534,
+     "ready_ns": 496775196631421,
+     "rx_ns": 496775197095723,
+     "ontime": true,
+     "model_departures": [
+      25925756467000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4535,
+     "ready_ns": 496775201631429,
+     "rx_ns": 496775202117413,
+     "ontime": true,
+     "model_departures": [
+      25930760179000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4536,
+     "ready_ns": 496775206598546,
+     "rx_ns": 496775207091547,
+     "ontime": true,
+     "model_departures": [
+      25935738002000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4537,
+     "ready_ns": 496775211631944,
+     "rx_ns": 496775212118107,
+     "ontime": true,
+     "model_departures": [
+      25940756365000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4538,
+     "ready_ns": 496775216631446,
+     "rx_ns": 496775217068365,
+     "ontime": true,
+     "model_departures": [
+      25945755839000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4539,
+     "ready_ns": 496775221633912,
+     "rx_ns": 496775222092685,
+     "ontime": true,
+     "model_departures": [
+      25950775626000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    },
+    {
+     "seq": 4540,
+     "ready_ns": 496775226631450,
+     "rx_ns": 496775227069442,
+     "ontime": true,
+     "model_departures": [
+      25955761782000000
+     ],
+     "attempts": 1,
+     "rx_count": 1
+    }
+   ]
+  }
+ ],
+ "run_periods": 4000,
+ "run_ontime": 4000,
+ "links": {
+  "1": {
+   "bits": 146629504,
+   "data_bits": 9984000,
+   "heartbeat_bits": 5323776
+  },
+  "2": {
+   "bits": 15307776,
+   "data_bits": 9984000,
+   "heartbeat_bits": 5323776
+  }
+ }
+}

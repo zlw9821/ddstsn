@@ -1,0 +1,23 @@
+diff --git a/src/inet/linklayer/ieee8021as/Gptp.cc b/src/inet/linklayer/ieee8021as/Gptp.cc
+--- a/src/inet/linklayer/ieee8021as/Gptp.cc
++++ b/src/inet/linklayer/ieee8021as/Gptp.cc
+@@ -38,15 +38,17 @@ void Gptp::finish()
+ {
+     std::fprintf(stderr,
+-            "[GPTP_RATIO_SUMMARY] module=%s gm_valid=%llu gm_zero=%llu gm_negative=%llu gm_max_consecutive_invalid=%llu neighbor_valid=%llu neighbor_zero=%llu neighbor_negative=%llu neighbor_max_consecutive_invalid=%llu\n",
++            "[GPTP_RATIO_SUMMARY] module=%s gm_valid=%llu gm_zero=%llu gm_negative=%llu gm_max_consecutive_invalid=%llu gm_final_consecutive_invalid=%llu neighbor_valid=%llu neighbor_zero=%llu neighbor_negative=%llu neighbor_max_consecutive_invalid=%llu neighbor_final_consecutive_invalid=%llu\n",
+             getFullPath().c_str(),
+             (unsigned long long)gmRateRatioValidSamples,
+             (unsigned long long)gmRateRatioZeroDifferenceSamples,
+             (unsigned long long)gmRateRatioNegativeDifferenceSamples,
+             (unsigned long long)gmRateRatioMaxConsecutiveInvalidSamples,
++            (unsigned long long)gmRateRatioConsecutiveInvalidSamples,
+             (unsigned long long)neighborRateRatioValidSamples,
+             (unsigned long long)neighborRateRatioZeroDifferenceSamples,
+             (unsigned long long)neighborRateRatioNegativeDifferenceSamples,
+-            (unsigned long long)neighborRateRatioMaxConsecutiveInvalidSamples);
++            (unsigned long long)neighborRateRatioMaxConsecutiveInvalidSamples,
++            (unsigned long long)neighborRateRatioConsecutiveInvalidSamples);
+     recordScalar("gmRateRatioValidSamples", (double)gmRateRatioValidSamples);
+     recordScalar("gmRateRatioZeroDifferenceSamples", (double)gmRateRatioZeroDifferenceSamples);
+     recordScalar("gmRateRatioNegativeDifferenceSamples", (double)gmRateRatioNegativeDifferenceSamples);

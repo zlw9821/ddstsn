@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  pub.xml — Fast DDS participant profiles for DDS-over-TSN HIL publisher
+
+  Each DDS topic uses a SEPARATE DomainParticipant with its own multicast
+  user-data port so that the INET StreamIdentifier can distinguish flows
+  by UDP destination port and map them to independent FRER streams / PCP levels.
+
+  All participants share domain 0 and the same discovery multicast address
+  (239.255.0.1:7400) so they can discover matching subscribers.
+
+  Port plan (user data multicast):
+    ControlCmd  — 239.255.0.1:7501  (PCP 7, TC 3)
+    SensorData  — 239.255.0.1:7502  (PCP 6, TC 3)
+    VideoStream — 239.255.0.1:7503  (PCP 4, TC 2)
+    DiagLog     — 239.255.0.1:7504  (PCP 2, TC 1)
+
+  Element order matters: Fast DDS 3.x parses <rtps> as an ordered sequence, so
+  <defaultMulticastLocatorList> must precede <builtin>.
+-->
+<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+
+  <!-- ControlCmd: 1 kHz, 64 B, highest priority -->
+  <participant profile_name="pub_ctrl">
+    <domainId>0</domainId>
+    <rtps>
+      <name>pub_ctrl</name>
+      <defaultMulticastLocatorList>
+        <locator><udpv4><address>239.255.0.1</address><port>7501</port></udpv4></locator>
+      </defaultMulticastLocatorList>
+      <builtin>
+        <metatrafficMulticastLocatorList>
+          <locator><udpv4><address>239.255.0.1</address><port>7400</port></udpv4></locator>
+        </metatrafficMulticastLocatorList>
+        <avoid_builtin_multicast>false</avoid_builtin_multicast>
+      </builtin>
+    </rtps>
+  </participant>
+
+  <!-- SensorData: 200 Hz, 1024 B -->
+  <participant profile_name="pub_sensor">
+    <domainId>0</domainId>
+    <rtps>
+      <name>pub_sensor</name>
+      <defaultMulticastLocatorList>
+        <locator><udpv4><address>239.255.0.1</address><port>7502</port></udpv4></locator>
+      </defaultMulticastLocatorList>
+      <builtin>
+        <metatrafficMulticastLocatorList>
+          <locator><udpv4><address>239.255.0.1</address><port>7400</port></udpv4></locator>
+        </metatrafficMulticastLocatorList>
+        <avoid_builtin_multicast>false</avoid_builtin_multicast>
+      </builtin>
+    </rtps>
+  </participant>
+
+  <!-- VideoStream: 30 Hz, 4096 B -->
+  <participant profile_name="pub_video">
+    <domainId>0</domainId>
+    <rtps>
+      <name>pub_video</name>
+      <defaultMulticastLocatorList>
+        <locator><udpv4><address>239.255.0.1</address><port>7503</port></udpv4></locator>
+      </defaultMulticastLocatorList>
+      <builtin>
+        <metatrafficMulticastLocatorList>
+          <locator><udpv4><address>239.255.0.1</address><port>7400</port></udpv4></locator>
+        </metatrafficMulticastLocatorList>
+        <avoid_builtin_multicast>false</avoid_builtin_multicast>
+      </builtin>
+    </rtps>
+  </participant>
+
+  <!-- DiagLog: 10 Hz, 256 B, lowest DDS priority -->
+  <participant profile_name="pub_diag">
+    <domainId>0</domainId>
+    <rtps>
+      <name>pub_diag</name>
+      <defaultMulticastLocatorList>
+        <locator><udpv4><address>239.255.0.1</address><port>7504</port></udpv4></locator>
+      </defaultMulticastLocatorList>
+      <builtin>
+        <metatrafficMulticastLocatorList>
+          <locator><udpv4><address>239.255.0.1</address><port>7400</port></udpv4></locator>
+        </metatrafficMulticastLocatorList>
+        <avoid_builtin_multicast>false</avoid_builtin_multicast>
+      </builtin>
+    </rtps>
+  </participant>
+
+</profiles>

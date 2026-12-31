@@ -1,0 +1,342 @@
+diff --git a/src/inet/common/scheduler/RealTimeScheduler.cc b/src/inet/common/scheduler/RealTimeScheduler.cc
+index fcf8f7c..26502ee 100644
+--- a/src/inet/common/scheduler/RealTimeScheduler.cc
++++ b/src/inet/common/scheduler/RealTimeScheduler.cc
+@@ -279,11 +279,12 @@ void RealTimeScheduler::ioThreadLoop()
+     uint32_t gen = 0xFFFFFFFFu;
+     std::vector<struct pollfd> pfds;
+     std::vector<int> fds;
++    std::vector<ICallback *> callbacks;
+     while (ioRunning.load(std::memory_order_acquire)) {
+         uint32_t g = fdGeneration.load(std::memory_order_acquire);
+         if (g != gen) {
+             std::lock_guard<std::mutex> lk(fdMutex);
+-            pfds.clear(); fds.clear();
++            pfds.clear(); fds.clear(); callbacks.clear();
+             for (auto& e : callbackEntries) {
+                 int fl = fcntl(e.fd, F_GETFL, 0);       // make reads non-blocking so a
+                 if (fl != -1)                            // POLLIN can be drained to EAGAIN
+@@ -291,6 +292,7 @@ void RealTimeScheduler::ioThreadLoop()
+                 struct pollfd p; p.fd = e.fd; p.events = POLLIN; p.revents = 0;
+                 pfds.push_back(p);
+                 fds.push_back(e.fd);
++                callbacks.push_back(e.callback);
+             }
+             gen = g;
+         }
+@@ -313,9 +315,11 @@ void RealTimeScheduler::ioThreadLoop()
+                     uint32_t h = ringHead.load(std::memory_order_relaxed);
+                     uint32_t t = ringTail.load(std::memory_order_acquire);
+                     if (h - t >= RING_CAP) {           // ring full: sized so this never happens
++                        callbacks[i]->observeIoReadFrame(fd, buf, (int)n, true);
+                         ringDropped.fetch_add(1, std::memory_order_relaxed);
+                         break;
+                     }
++                    callbacks[i]->observeIoReadFrame(fd, buf, (int)n, false);
+                     IngressSlot& s = ring[h & (RING_CAP - 1)];
+                     int len = (int)std::min((ssize_t)sizeof(s.data), n);
+                     s.fd = fd; s.len = len;
+diff --git a/src/inet/common/scheduler/RealTimeScheduler.h b/src/inet/common/scheduler/RealTimeScheduler.h
+index 490685c..14b36ca 100644
+--- a/src/inet/common/scheduler/RealTimeScheduler.h
++++ b/src/inet/common/scheduler/RealTimeScheduler.h
+@@ -56,6 +56,16 @@ class INET_API RealTimeScheduler : public cScheduler
+         virtual bool injectReadFrame(int fd, const uint8_t *data, int len, int64_t tArrNs) {
+             (void)fd; (void)data; (void)len; (void)tArrNs; return false;
+         }
++
++        /**
++         * HIL observability hook called on the I/O thread immediately after a
++         * successful read(). The dropped flag is true when the ingress ring was
++         * already full and the frame could not be queued. Implementations must
++         * be thread-safe and must not touch OMNeT++ module state.
++         */
++        virtual void observeIoReadFrame(int fd, const uint8_t *data, int len, bool dropped) {
++            (void)fd; (void)data; (void)len; (void)dropped;
++        }
+     };
+ 
+     class INET_API Entry {
+diff --git a/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.cc b/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.cc
+index 7396dcd..95bcb1a 100644
+--- a/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.cc
++++ b/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.cc
+@@ -17,6 +17,12 @@
+ #include <sys/ioctl.h>
+ #include <sys/stat.h>
+ 
++#include <algorithm>
++#include <cstdlib>
++#include <cstring>
++#include <fstream>
++#include <time.h>
++
+ #include "inet/common/ModuleAccess.h"
+ #include "inet/common/NetworkNamespaceContext.h"
+ #include "inet/common/ProtocolTag_m.h"
+@@ -28,6 +34,44 @@
+ 
+ namespace inet {
+ 
++static inline int64_t tapProbeNowNs()
++{
++    struct timespec ts;
++    clock_gettime(CLOCK_MONOTONIC, &ts);
++    return (int64_t)ts.tv_sec * 1000000000LL + ts.tv_nsec;
++}
++
++static int classifyDdsTopicFrame(const uint8_t *frame, size_t length)
++{
++    if (length < 14)
++        return -1;
++    uint16_t etherType;
++    memcpy(&etherType, frame + 12, sizeof(etherType));
++    etherType = ntohs(etherType);
++    size_t networkOffset = 14;
++    while (etherType == 0x8100 || etherType == 0x88a8) {
++        if (length < networkOffset + 4)
++            return -1;
++        memcpy(&etherType, frame + networkOffset + 2, sizeof(etherType));
++        etherType = ntohs(etherType);
++        networkOffset += 4;
++    }
++    if (etherType != 0x0800 || length < networkOffset + 20)
++        return -1;
++    const uint8_t *ip = frame + networkOffset;
++    const size_t ipHeaderLength = (ip[0] & 0x0f) * 4;
++    if ((ip[0] >> 4) != 4 || ipHeaderLength < 20 || ip[9] != IPPROTO_UDP ||
++        length < networkOffset + ipHeaderLength + 8)
++        return -1;
++    const uint8_t *udp = ip + ipHeaderLength;
++    uint16_t destinationPort;
++    memcpy(&destinationPort, udp + 2, sizeof(destinationPort));
++    destinationPort = ntohs(destinationPort);
++    if (destinationPort < 7501 || destinationPort > 7504)
++        return -1;
++    return destinationPort - 7501;
++}
++
+ Define_Module(ExtEthernetTapDevice);
+ 
+ ExtEthernetTapDevice::~ExtEthernetTapDevice()
+@@ -43,6 +87,14 @@ void ExtEthernetTapDevice::initialize(int stage)
+         packetNameFormat = par("packetNameFormat");
+         rtScheduler = check_and_cast<RealTimeScheduler *>(getSimulation()->getScheduler());
+         numSent = numReceived = 0;
++        for (size_t i = 0; i < topicFramesReadFromTap.size(); ++i) {
++            topicFramesReadFromTap[i].store(0, std::memory_order_relaxed);
++            topicFramesDroppedBeforeModel[i].store(0, std::memory_order_relaxed);
++        }
++        if (const char *path = getenv("INET_TAP_PROBE_CSV"))
++            probeCsvPath = path;
++        if (!probeCsvPath.empty())
++            probeSamples.reserve(100000);
+         WATCH(fd);
+         WATCH(numSent);
+         WATCH(numReceived);
+@@ -69,15 +121,22 @@ void ExtEthernetTapDevice::handleMessage(cMessage *msg)
+     buffer[3] = 0xdd;
+     size_t packetLength = bytesChunk->copyToBuffer(buffer + 4, packet->getByteLength());
+     ASSERT(packetLength == (size_t)packet->getByteLength());
++    const int topicIndex = classifyDdsTopicFrame(buffer + 4, packetLength);
+     packetLength += 4;
+     ssize_t nwrite = write(fd, buffer, packetLength);
+     if ((size_t)nwrite == packetLength) {
+         emit(packetSentSignal, packet);
+         EV_INFO << "Sent a " << incomingPacketLength << " packet from " << ethHeader->getSrc() << " to " << ethHeader->getDest() << " to TAP device '" << device << "'.\n";
+         numSent++;
++        if (topicIndex >= 0)
++            topicFramesToTap[topicIndex]++;
+     }
+-    else
++    else {
++        numSendFailed++;
++        if (topicIndex >= 0)
++            topicWriteFailures[topicIndex]++;
+         EV_ERROR << "Sending Ethernet packet FAILED! (sendto returned " << nwrite << " (" << strerror(errno) << ") instead of " << packetLength << ").\n";
++    }
+     delete packet;
+     delete [] buffer;
+ }
+@@ -85,6 +144,48 @@ void ExtEthernetTapDevice::handleMessage(cMessage *msg)
+ void ExtEthernetTapDevice::finish()
+ {
+     EV_INFO << numSent << " packets sent, " << numReceived << " packets received.\n";
++    fprintf(stderr,
++            "[TAP-STAGE] device=%s to_model=%d to_tap_ok=%d to_tap_fail=%d "
++            "in_topics=%llu,%llu,%llu,%llu out_topics=%llu,%llu,%llu,%llu "
++            "out_fail_topics=%llu,%llu,%llu,%llu read_topics=%llu,%llu,%llu,%llu "
++            "ring_drop_topics=%llu,%llu,%llu,%llu\n",
++            device.c_str(), numReceived, numSent, numSendFailed,
++            (unsigned long long)topicFramesToModel[0], (unsigned long long)topicFramesToModel[1],
++            (unsigned long long)topicFramesToModel[2], (unsigned long long)topicFramesToModel[3],
++            (unsigned long long)topicFramesToTap[0], (unsigned long long)topicFramesToTap[1],
++            (unsigned long long)topicFramesToTap[2], (unsigned long long)topicFramesToTap[3],
++            (unsigned long long)topicWriteFailures[0], (unsigned long long)topicWriteFailures[1],
++            (unsigned long long)topicWriteFailures[2], (unsigned long long)topicWriteFailures[3],
++            (unsigned long long)topicFramesReadFromTap[0].load(std::memory_order_relaxed),
++            (unsigned long long)topicFramesReadFromTap[1].load(std::memory_order_relaxed),
++            (unsigned long long)topicFramesReadFromTap[2].load(std::memory_order_relaxed),
++            (unsigned long long)topicFramesReadFromTap[3].load(std::memory_order_relaxed),
++            (unsigned long long)topicFramesDroppedBeforeModel[0].load(std::memory_order_relaxed),
++            (unsigned long long)topicFramesDroppedBeforeModel[1].load(std::memory_order_relaxed),
++            (unsigned long long)topicFramesDroppedBeforeModel[2].load(std::memory_order_relaxed),
++            (unsigned long long)topicFramesDroppedBeforeModel[3].load(std::memory_order_relaxed));
++    if (!probeSamples.empty()) {
++        int64_t sumNs = 0;
++        int64_t maxNs = 0;
++        for (const auto& sample : probeSamples) {
++            sumNs += sample.sourceToReadNs;
++            maxNs = std::max(maxNs, sample.sourceToReadNs);
++        }
++        fprintf(stderr, "[TAP-PROBE] device=%s samples=%zu source_to_read_mean_us=%.1f "
++                "source_to_read_max_us=%.1f\n", device.c_str(), probeSamples.size(),
++                sumNs / (double)probeSamples.size() / 1000.0, maxNs / 1000.0);
++        if (!probeCsvPath.empty()) {
++            std::ofstream output(probeCsvPath);
++            if (!output)
++                fprintf(stderr, "[TAP-PROBE] cannot open CSV: %s\n", probeCsvPath.c_str());
++            else {
++                output << "seq,source_to_read_ns,read_done_ns\n";
++                for (const auto& sample : probeSamples)
++                    output << sample.sequence << ',' << sample.sourceToReadNs << ','
++                           << sample.readDoneNs << '\n';
++            }
++        }
++    }
+     closeTap();
+ }
+ 
+@@ -130,6 +231,7 @@ bool ExtEthernetTapDevice::buildAndSend(const uint8_t *buffer, int nread)
+     // buffer[0..1]: tun flags, buffer[2..3]: ethertype prefix; frame starts at +4.
+     if (nread <= 4)
+         return false;
++    const int topicIndex = classifyDdsTopicFrame(buffer + 4, nread - 4);
+     Packet *packet = new Packet(nullptr, makeShared<BytesChunk>(buffer + 4, nread - 4));
+     auto ethernetFcs = makeShared<EthernetFcs>();
+     ethernetFcs->setFcsMode(FCS_COMPUTED); // TODO get fcsMode from NED parameter
+@@ -144,9 +246,59 @@ bool ExtEthernetTapDevice::buildAndSend(const uint8_t *buffer, int nread)
+     send(packet, "lowerLayerOut");
+     emit(packetSentToLowerSignal, packet);
+     numReceived++;
++    if (topicIndex >= 0)
++        topicFramesToModel[topicIndex]++;
+     return true;
+ }
+ 
++bool ExtEthernetTapDevice::observeProbe(const uint8_t *buffer, int nread, int64_t readDoneNs)
++{
++    // tun_pi(4) + Ethernet(14) + IPv4(variable) + UDP(8) + probe payload(24)
++    if (probeCsvPath.empty() || nread < 4 + 14 + 20 + 8 + 24)
++        return false;
++    const uint8_t *frame = buffer + 4;
++    uint16_t etherType;
++    memcpy(&etherType, frame + 12, sizeof(etherType));
++    if (ntohs(etherType) != 0x0800)
++        return false;
++    const uint8_t *ip = frame + 14;
++    int ipHeaderLength = (ip[0] & 0x0f) * 4;
++    if ((ip[0] >> 4) != 4 || ipHeaderLength < 20 || ip[9] != IPPROTO_UDP)
++        return false;
++    if (nread < 4 + 14 + ipHeaderLength + 8 + 24)
++        return false;
++    const uint8_t *udp = ip + ipHeaderLength;
++    uint16_t destinationPort;
++    memcpy(&destinationPort, udp + 2, sizeof(destinationPort));
++    if (ntohs(destinationPort) != 7599)
++        return false;
++    const uint8_t *payload = udp + 8;
++    static const uint8_t magic[8] = {'R', 'T', 'D', 'O', 'T', 'S', '0', '1'};
++    if (memcmp(payload, magic, sizeof(magic)) != 0)
++        return false;
++
++    uint64_t sequence;
++    uint64_t sendNs;
++    memcpy(&sequence, payload + 8, sizeof(sequence));
++    memcpy(&sendNs, payload + 16, sizeof(sendNs));
++    if (readDoneNs >= (int64_t)sendNs && probeSamples.size() < 1000000)
++        probeSamples.push_back({sequence, readDoneNs - (int64_t)sendNs, readDoneNs});
++    return true;
++}
++
++void ExtEthernetTapDevice::observeIoReadFrame(int fd, const uint8_t *data, int len, bool dropped)
++{
++    ASSERT(fd == this->fd);
++    if (len <= 4)
++        return;
++    const int topicIndex = classifyDdsTopicFrame(data + 4, len - 4);
++    if (topicIndex >= 0) {
++        topicFramesReadFromTap[topicIndex].fetch_add(1, std::memory_order_relaxed);
++        if (dropped)
++            topicFramesDroppedBeforeModel[topicIndex].fetch_add(1, std::memory_order_relaxed);
++    }
++}
++
+ bool ExtEthernetTapDevice::notify(int fd)
+ {
+     // HIL v1 single-thread path: read the fd here, then build+send.
+@@ -160,6 +312,8 @@ bool ExtEthernetTapDevice::notify(int fd)
+     }
+     else if (nread > 0) {
+         ASSERT(nread > 4);
++        if (observeProbe(buffer, (int)nread, tapProbeNowNs()))
++            return true; // bytes were consumed; let the scheduler continue draining
+         return buildAndSend(buffer, (int)nread);
+     }
+     else
+@@ -173,7 +327,8 @@ bool ExtEthernetTapDevice::injectReadFrame(int fd, const uint8_t *data, int len,
+     // to measure injection latency for the T1 bound; not needed here.
+     Enter_Method("injectReadFrame");
+     ASSERT(fd == this->fd);
+-    (void)tArrNs;
++    if (observeProbe(data, len, tArrNs))
++        return false; // measurement-only traffic must not load the TSN model
+     return buildAndSend(data, len);
+ }
+ 
+diff --git a/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.h b/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.h
+index 29ef231..50015d9 100644
+--- a/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.h
++++ b/src/inet/emulation/linklayer/ethernet/ExtEthernetTapDevice.h
+@@ -12,6 +12,12 @@
+ #include "inet/common/packet/printer/PacketPrinter.h"
+ #include "inet/common/scheduler/RealTimeScheduler.h"
+ 
++#include <array>
++#include <atomic>
++#include <cstdint>
++#include <string>
++#include <vector>
++
+ namespace inet {
+ 
+ class INET_API ExtEthernetTapDevice : public SimpleModule, public RealTimeScheduler::ICallback
+@@ -25,6 +31,19 @@ class INET_API ExtEthernetTapDevice : public SimpleModule, public RealTimeSchedu
+     // statistics
+     int numSent = 0;
+     int numReceived = 0;
++    int numSendFailed = 0;
++    std::array<uint64_t, 4> topicFramesToModel{};
++    std::array<uint64_t, 4> topicFramesToTap{};
++    std::array<uint64_t, 4> topicWriteFailures{};
++    std::array<std::atomic<uint64_t>, 4> topicFramesReadFromTap{};
++    std::array<std::atomic<uint64_t>, 4> topicFramesDroppedBeforeModel{};
++    struct ProbeSample {
++        uint64_t sequence;
++        int64_t sourceToReadNs;
++        int64_t readDoneNs;
++    };
++    std::string probeCsvPath;
++    std::vector<ProbeSample> probeSamples;
+ 
+     // state
+     PacketPrinter packetPrinter;
+@@ -43,6 +62,8 @@ class INET_API ExtEthernetTapDevice : public SimpleModule, public RealTimeSchedu
+     // by notify() (single-thread read+build+send) and injectReadFrame() (bytes
+     // pre-read by the I/O thread). Runs on the sim thread. Returns true if sent.
+     virtual bool buildAndSend(const uint8_t *buffer, int nread);
++    virtual bool observeProbe(const uint8_t *buffer, int nread, int64_t readDoneNs);
++    virtual void observeIoReadFrame(int fd, const uint8_t *data, int len, bool dropped) override;
+ 
+   public:
+     virtual ~ExtEthernetTapDevice();

@@ -1,0 +1,13 @@
+diff --git a/src/inet/common/DebugDefs.h b/src/inet/common/DebugDefs.h
+index 4c5dddd..43486d8 100644
+--- a/src/inet/common/DebugDefs.h
++++ b/src/inet/common/DebugDefs.h
+@@ -166,7 +166,7 @@ static inline bool _dbg_function_enabled(const char *function)
+     } \
+ }
+ #else
+-#define DEBUG_CMP(o1, cmp, o2) { (void)(o1); (void)(o2); }
++#define DEBUG_CMP(o1, cmp, o2) { (void)sizeof(o1); (void)sizeof(o2); }
+ #endif
+ 
+ } // namespace inet

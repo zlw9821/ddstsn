@@ -1,0 +1,36 @@
+{
+  "rho_per_s": 1200,
+  "drain_us": 500,
+  "tiers": {
+    "W1": {
+      "sigma": 12,
+      "tau_ns": 87000,
+      "H_ns": 112000,
+      "G_ns": 691000,
+      "C_ns": 38000,
+      "B_star": 15,
+      "delta_ns": 1460000,
+      "feasible": true
+    },
+    "W2": {
+      "sigma": 16,
+      "tau_ns": 98000,
+      "H_ns": 37000,
+      "G_ns": 652000,
+      "C_ns": 39000,
+      "B_star": 19,
+      "delta_ns": 1528000,
+      "feasible": true
+    },
+    "W3": {
+      "sigma": 23,
+      "tau_ns": 88000,
+      "H_ns": 30000,
+      "G_ns": 659000,
+      "C_ns": 39000,
+      "B_star": 27,
+      "delta_ns": 1830000,
+      "feasible": true
+    }
+  }
+}

@@ -1,0 +1,79 @@
+diff --git a/src/inet/common/MessageDispatcher.cc b/src/inet/common/MessageDispatcher.cc
+index ae2312e..4c5a6d9 100644
+--- a/src/inet/common/MessageDispatcher.cc
++++ b/src/inet/common/MessageDispatcher.cc
+@@ -143,13 +143,24 @@ bool MessageDispatcher::canPushPacket(Packet *packet, const cGate *inGate) const
+     return consumer != nullptr && !dynamic_cast<MessageDispatcher *>(consumer) && consumer->canPushPacket(packet, outGate->getPathEndGate());
+ }
+ 
++queueing::PassivePacketSinkRef& MessageDispatcher::getCachedSink(const cGate *outGate)
++{
++    // resolve once and cache; the gate->sink wiring is static (NED), so per-packet re-resolution
++    // (gate-walk + dynamic_cast + opp_component_ptr register/deregister) is pure overhead.
++    auto it = outConsumers.find(outGate);
++    if (it != outConsumers.end())
++        return it->second;
++    auto& ref = outConsumers[outGate];
++    ref.reference(const_cast<cGate *>(outGate), false);
++    return ref;
++}
++
+ void MessageDispatcher::pushPacket(Packet *packet, const cGate *inGate)
+ {
+     Enter_Method("pushPacket");
+     take(packet);
+     auto outGate = handlePacket(packet, inGate);
+-    queueing::PassivePacketSinkRef consumer;
+-    consumer.reference(outGate, false);
++    queueing::PassivePacketSinkRef& consumer = getCachedSink(outGate);
+     handlePacketProcessed(packet);
+     pushOrSendPacket(packet, outGate, consumer);
+ }
+@@ -159,8 +170,7 @@ void MessageDispatcher::pushPacketStart(Packet *packet, const cGate *inGate, bps
+     Enter_Method("pushPacketStart");
+     take(packet);
+     auto outGate = handlePacket(packet, inGate);
+-    queueing::PassivePacketSinkRef consumer;
+-    consumer.reference(outGate, false);
++    queueing::PassivePacketSinkRef& consumer = getCachedSink(outGate);
+     pushOrSendPacketStart(packet, outGate, consumer, datarate, packet->getTransmissionId());
+ }
+ 
+@@ -169,8 +179,7 @@ void MessageDispatcher::pushPacketEnd(Packet *packet, const cGate *inGate)
+     Enter_Method("pushPacketEnd");
+     take(packet);
+     auto outGate = handlePacket(packet, inGate);
+-    queueing::PassivePacketSinkRef consumer;
+-    consumer.reference(outGate, false);
++    queueing::PassivePacketSinkRef& consumer = getCachedSink(outGate);
+     handlePacketProcessed(packet);
+     pushOrSendPacketEnd(packet, outGate, consumer, packet->getTransmissionId());
+ }
+diff --git a/src/inet/common/MessageDispatcher.h b/src/inet/common/MessageDispatcher.h
+index 00cc8a9..43da201 100644
+--- a/src/inet/common/MessageDispatcher.h
++++ b/src/inet/common/MessageDispatcher.h
+@@ -19,6 +19,8 @@
+ #include "inet/queueing/base/PacketProcessorBase.h"
+ #include "inet/queueing/contract/IActivePacketSource.h"
+ #include "inet/queueing/contract/IPassivePacketSink.h"
++#include "inet/queueing/common/PassivePacketSinkRef.h"
++#include <unordered_map>
+ #endif // #ifdef INET_WITH_QUEUEING
+ 
+ namespace inet {
+@@ -66,11 +68,14 @@ class INET_API MessageDispatcher :
+     std::map<Key, int> protocolToGateIndex;
+     const Protocol *registeringProtocol = nullptr;
+     bool registeringAny = false;
++    // #2 perf: cache the resolved downstream sink per out-gate (static NED wiring)
++    std::unordered_map<const cGate *, queueing::PassivePacketSinkRef> outConsumers;
+ 
+   protected:
+     virtual void initialize(int stage) override;
+     virtual void arrived(cMessage *message, cGate *gate, const SendOptions& options, simtime_t time) override;
+     virtual cGate *handlePacket(Packet *packet, const cGate *inGate);
++    queueing::PassivePacketSinkRef& getCachedSink(const cGate *outGate);
+     virtual cGate *handleMessage(Message *request, cGate *inGate);
+ 
+     int getGateIndexToConnectedModule(const char *moduleName);

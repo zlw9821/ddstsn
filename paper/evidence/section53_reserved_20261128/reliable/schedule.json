@@ -1,0 +1,114 @@
+[
+  {
+    "seed": 2513801,
+    "delays_us": [
+      0,
+      3500,
+      2280,
+      1080
+    ],
+    "first_fault": 1350,
+    "arms": [
+      "OneLoss",
+      "TwoLoss"
+    ]
+  },
+  {
+    "seed": 2513802,
+    "delays_us": [
+      2280,
+      1080,
+      0,
+      3500
+    ],
+    "first_fault": 1800,
+    "arms": [
+      "TwoLoss",
+      "OneLoss"
+    ]
+  },
+  {
+    "seed": 2513803,
+    "delays_us": [
+      0,
+      2280,
+      3500,
+      1080
+    ],
+    "first_fault": 1350,
+    "arms": [
+      "TwoLoss",
+      "OneLoss"
+    ]
+  },
+  {
+    "seed": 2513804,
+    "delays_us": [
+      0,
+      1080,
+      2280,
+      3500
+    ],
+    "first_fault": 1800,
+    "arms": [
+      "OneLoss",
+      "TwoLoss"
+    ]
+  },
+  {
+    "seed": 2513805,
+    "delays_us": [
+      3500,
+      1080,
+      0,
+      2280
+    ],
+    "first_fault": 1350,
+    "arms": [
+      "OneLoss",
+      "TwoLoss"
+    ]
+  },
+  {
+    "seed": 2513806,
+    "delays_us": [
+      2280,
+      3500,
+      1080,
+      0
+    ],
+    "first_fault": 1800,
+    "arms": [
+      "TwoLoss",
+      "OneLoss"
+    ]
+  },
+  {
+    "seed": 2513807,
+    "delays_us": [
+      1080,
+      2280,
+      3500,
+      0
+    ],
+    "first_fault": 1350,
+    "arms": [
+      "TwoLoss",
+      "OneLoss"
+    ]
+  },
+  {
+    "seed": 2513808,
+    "delays_us": [
+      3500,
+      1080,
+      0,
+      2280
+    ],
+    "first_fault": 1800,
+    "arms": [
+      "OneLoss",
+      "TwoLoss"
+    ]
+  }
+]

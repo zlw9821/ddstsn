@@ -1,0 +1,151 @@
+diff --git a/src/inet/linklayer/ieee8021as/Gptp.h b/src/inet/linklayer/ieee8021as/Gptp.h
+--- a/src/inet/linklayer/ieee8021as/Gptp.h
++++ b/src/inet/linklayer/ieee8021as/Gptp.h
+@@ -16,6 +16,11 @@
+ 
+ namespace inet {
+ 
++constexpr bool isValidGptpRateRatioDifference(clocktime_raw_t numerator, clocktime_raw_t denominator)
++{
++    return numerator > 0 && denominator > 0;
++}
++
+ class INET_API Gptp : public ClockUserModuleBase, public cListener
+ {
+   protected:
+@@ -170,11 +175,21 @@ class INET_API Gptp : public ClockUserModuleBase, public cListener
+     ClockTimeScale gmRateRatio;
+     clocktime_t previousSourceTime = -1;
+     clocktime_t previousLocalTime = -1;
++    uint64_t gmRateRatioValidSamples = 0;
++    uint64_t gmRateRatioZeroDifferenceSamples = 0;
++    uint64_t gmRateRatioNegativeDifferenceSamples = 0;
++    uint64_t gmRateRatioConsecutiveInvalidSamples = 0;
++    uint64_t gmRateRatioMaxConsecutiveInvalidSamples = 0;
+ 
+     // neighbor rate ratio state variables
+     ClockTimeScale neighborRateRatio;
+     clocktime_t previousCorrectedResponderEventTimestamp = -1;
+     clocktime_t previousPdelayRespEventIngressTimestamp = -1;
++    uint64_t neighborRateRatioValidSamples = 0;
++    uint64_t neighborRateRatioZeroDifferenceSamples = 0;
++    uint64_t neighborRateRatioNegativeDifferenceSamples = 0;
++    uint64_t neighborRateRatioConsecutiveInvalidSamples = 0;
++    uint64_t neighborRateRatioMaxConsecutiveInvalidSamples = 0;
+ 
+     // pdelay state variables
+     clocktime_t pdelay = -1;
+@@ -196,6 +211,7 @@ class INET_API Gptp : public ClockUserModuleBase, public cListener
+   protected:
+     virtual int numInitStages() const override { return NUM_INIT_STAGES; }
+     virtual void initialize(int stage) override;
++    virtual void finish() override;
+     virtual void handleMessage(cMessage *message) override;
+     virtual void receiveSignal(cComponent *source, simsignal_t signal, cObject *object, cObject *details) override;
+ 
+diff --git a/src/inet/linklayer/ieee8021as/Gptp.cc b/src/inet/linklayer/ieee8021as/Gptp.cc
+--- a/src/inet/linklayer/ieee8021as/Gptp.cc
++++ b/src/inet/linklayer/ieee8021as/Gptp.cc
+@@ -7,6 +7,8 @@
+ // Inspired by work of Enkhtuvshin Janchivnyambuu, Henning Puttnies, Peter Danielis at University of Rostock, Germany
+ //
+ 
++#include <cstdio>
++
+ #include "inet/linklayer/ieee8021as/Gptp.h"
+ 
+ #include "inet/clock/model/SettableClock.h"
+@@ -31,6 +33,29 @@ Gptp::~Gptp()
+     cancelAndDeleteClockEvent(syncTimer);
+ }
+ 
++void Gptp::finish()
++{
++    std::fprintf(stderr,
++            "[GPTP_RATIO_SUMMARY] module=%s gm_valid=%llu gm_zero=%llu gm_negative=%llu gm_max_consecutive_invalid=%llu neighbor_valid=%llu neighbor_zero=%llu neighbor_negative=%llu neighbor_max_consecutive_invalid=%llu\n",
++            getFullPath().c_str(),
++            (unsigned long long)gmRateRatioValidSamples,
++            (unsigned long long)gmRateRatioZeroDifferenceSamples,
++            (unsigned long long)gmRateRatioNegativeDifferenceSamples,
++            (unsigned long long)gmRateRatioMaxConsecutiveInvalidSamples,
++            (unsigned long long)neighborRateRatioValidSamples,
++            (unsigned long long)neighborRateRatioZeroDifferenceSamples,
++            (unsigned long long)neighborRateRatioNegativeDifferenceSamples,
++            (unsigned long long)neighborRateRatioMaxConsecutiveInvalidSamples);
++    recordScalar("gmRateRatioValidSamples", (double)gmRateRatioValidSamples);
++    recordScalar("gmRateRatioZeroDifferenceSamples", (double)gmRateRatioZeroDifferenceSamples);
++    recordScalar("gmRateRatioNegativeDifferenceSamples", (double)gmRateRatioNegativeDifferenceSamples);
++    recordScalar("gmRateRatioMaxConsecutiveInvalidSamples", (double)gmRateRatioMaxConsecutiveInvalidSamples);
++    recordScalar("neighborRateRatioValidSamples", (double)neighborRateRatioValidSamples);
++    recordScalar("neighborRateRatioZeroDifferenceSamples", (double)neighborRateRatioZeroDifferenceSamples);
++    recordScalar("neighborRateRatioNegativeDifferenceSamples", (double)neighborRateRatioNegativeDifferenceSamples);
++    recordScalar("neighborRateRatioMaxConsecutiveInvalidSamples", (double)neighborRateRatioMaxConsecutiveInvalidSamples);
++}
++
+ void Gptp::initialize(int stage)
+ {
+     ClockUserModuleBase::initialize(stage);
+@@ -432,6 +457,31 @@ void Gptp::computeGmRateRatio()
+         // IEEE 802.1AS-2020 Section 10.2.11.2.1, index N is previous, 0 is last
+         clocktime_t sourceTimeDifference = sourceTime - previousSourceTime;
+         clocktime_t localTimeDifference = localTime - previousLocalTime;
++        if (!isValidGptpRateRatioDifference(sourceTimeDifference.raw(), localTimeDifference.raw())) {
++            if (sourceTimeDifference == 0 || localTimeDifference == 0)
++                gmRateRatioZeroDifferenceSamples++;
++            if (sourceTimeDifference < 0 || localTimeDifference < 0)
++                gmRateRatioNegativeDifferenceSamples++;
++            gmRateRatioConsecutiveInvalidSamples++;
++            if (gmRateRatioConsecutiveInvalidSamples > gmRateRatioMaxConsecutiveInvalidSamples)
++                gmRateRatioMaxConsecutiveInvalidSamples = gmRateRatioConsecutiveInvalidSamples;
++            EV_WARN << "[GPTP_RATIO_REJECTED] kind=gm"
++                    << " module=" << getFullPath()
++                    << " sequenceId=" << syncReceiverProcess.followUp->getSequenceId()
++                    << " simTime=" << simTime()
++                    << " sourceTime=" << sourceTime
++                    << " previousSourceTime=" << previousSourceTime
++                    << " sourceTimeDifference=" << sourceTimeDifference
++                    << " localTime=" << localTime
++                    << " previousLocalTime=" << previousLocalTime
++                    << " localTimeDifference=" << localTimeDifference
++                    << " consecutiveInvalid=" << gmRateRatioConsecutiveInvalidSamples
++                    << " currentRateRatio=" << gmRateRatio.toDouble()
++                    << EV_ENDL;
++            return;
++        }
++        gmRateRatioValidSamples++;
++        gmRateRatioConsecutiveInvalidSamples = 0;
+         // TODO: we could be more accurate here by not doing the double division but directly calculating the e_q63 in the ClockTimeScale
+         gmRateRatio = ClockTimeScale::fromRatio(sourceTimeDifference, localTimeDifference);
+         ppm gmDriftRate = ppm(gmRateRatio.toPpm());
+@@ -454,6 +504,31 @@ void Gptp::computeNeighborRateRatio()
+         // IEEE 802.1AS-2020 Section 11.2.19.3.3, index N is previous, 0 is last
+         clocktime_t correctedResponderEventTimestampDifference = correctedResponderEventTimestamp - previousCorrectedResponderEventTimestamp;
+         clocktime_t pdelayRespEventIngressTimestampDifference = pdelayRespEventIngressTimestamp - previousPdelayRespEventIngressTimestamp;
++        if (!isValidGptpRateRatioDifference(correctedResponderEventTimestampDifference.raw(), pdelayRespEventIngressTimestampDifference.raw())) {
++            if (correctedResponderEventTimestampDifference == 0 || pdelayRespEventIngressTimestampDifference == 0)
++                neighborRateRatioZeroDifferenceSamples++;
++            if (correctedResponderEventTimestampDifference < 0 || pdelayRespEventIngressTimestampDifference < 0)
++                neighborRateRatioNegativeDifferenceSamples++;
++            neighborRateRatioConsecutiveInvalidSamples++;
++            if (neighborRateRatioConsecutiveInvalidSamples > neighborRateRatioMaxConsecutiveInvalidSamples)
++                neighborRateRatioMaxConsecutiveInvalidSamples = neighborRateRatioConsecutiveInvalidSamples;
++            EV_WARN << "[GPTP_RATIO_REJECTED] kind=neighbor"
++                    << " module=" << getFullPath()
++                    << " sequenceId=" << process.pdelayRespFollowUp->getSequenceId()
++                    << " simTime=" << simTime()
++                    << " responderTime=" << correctedResponderEventTimestamp
++                    << " previousResponderTime=" << previousCorrectedResponderEventTimestamp
++                    << " responderTimeDifference=" << correctedResponderEventTimestampDifference
++                    << " ingressTime=" << pdelayRespEventIngressTimestamp
++                    << " previousIngressTime=" << previousPdelayRespEventIngressTimestamp
++                    << " ingressTimeDifference=" << pdelayRespEventIngressTimestampDifference
++                    << " consecutiveInvalid=" << neighborRateRatioConsecutiveInvalidSamples
++                    << " currentRateRatio=" << neighborRateRatio.toDouble()
++                    << EV_ENDL;
++            return;
++        }
++        neighborRateRatioValidSamples++;
++        neighborRateRatioConsecutiveInvalidSamples = 0;
+         // TODO: we could be more accurate here by not doing the double division but directly calculating the e_q63 in the ClockTimeScale
+         neighborRateRatio = ClockTimeScale::fromRatio(correctedResponderEventTimestampDifference, pdelayRespEventIngressTimestampDifference);
+         ppm neighborDriftRate = ppm(neighborRateRatio.toPpm());

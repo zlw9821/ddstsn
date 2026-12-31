@@ -1,0 +1,20 @@
+{
+  "15": {
+    "cycles": 24,
+    "accepted": 384,
+    "rejected": 24,
+    "reused_after_one_release": 24
+  },
+  "19": {
+    "cycles": 24,
+    "accepted": 480,
+    "rejected": 24,
+    "reused_after_one_release": 24
+  },
+  "27": {
+    "cycles": 24,
+    "accepted": 672,
+    "rejected": 24,
+    "reused_after_one_release": 24
+  }
+}

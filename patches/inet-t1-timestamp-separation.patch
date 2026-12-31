@@ -1,0 +1,75 @@
+diff --git a/src/inet/common/scheduler/RealTimeScheduler.h b/src/inet/common/scheduler/RealTimeScheduler.h
+--- a/src/inet/common/scheduler/RealTimeScheduler.h
++++ b/src/inet/common/scheduler/RealTimeScheduler.h
+@@ -93,13 +93,14 @@ class INET_API RealTimeScheduler : public cScheduler
+     struct IngressSlot {
+         int fd;
+         int len;
+-        int64_t tReadyObservedNs; // poll() return: user-space observation of readiness
++        int64_t tPollReturnNs;    // shared measurement reference for this poll/drain batch
++        int64_t tReadDoneNs;      // injection timestamp; never earlier than frame observation
+         int64_t tEnqueueNs;       // bytes copied and slot ready for publication
+         uint8_t data[2048];   // >= max Ethernet frame (1522) + 4-byte tun prefix
+     };
+     struct T1Sample {
+-        int64_t readyToEnqueueNs;
++        int64_t pollReturnToEnqueueNs;
+         int64_t queueWaitNs;
+         int64_t injectServiceNs;
+-        int64_t readyToDoneNs;
++        int64_t pollReturnToDoneNs;
+         uint32_t batchSize;
+         uint32_t batchPosition;
+     };
+diff --git a/src/inet/common/scheduler/RealTimeScheduler.cc b/src/inet/common/scheduler/RealTimeScheduler.cc
+--- a/src/inet/common/scheduler/RealTimeScheduler.cc
++++ b/src/inet/common/scheduler/RealTimeScheduler.cc
+@@ -143,10 +143,10 @@ void RealTimeScheduler::endRun()
+             if (!out)
+                 fprintf(stderr, "[RTSCHED-T1] cannot open CSV: %s\n", t1CsvPath.c_str());
+             else {
+-                out << "ready_to_enqueue_ns,queue_wait_ns,inject_service_ns,ready_to_done_ns,batch_size,batch_position\n";
++                out << "poll_return_to_enqueue_ns,queue_wait_ns,inject_service_ns,poll_return_to_done_ns,batch_size,batch_position\n";
+                 for (const auto& s : t1Samples)
+-                    out << s.readyToEnqueueNs << ',' << s.queueWaitNs << ','
+-                        << s.injectServiceNs << ',' << s.readyToDoneNs << ','
++                    out << s.pollReturnToEnqueueNs << ',' << s.queueWaitNs << ','
++                        << s.injectServiceNs << ',' << s.pollReturnToDoneNs << ','
+                         << s.batchSize << ',' << s.batchPosition << '\n';
+                 fprintf(stderr, "[RTSCHED-T1] wrote %zu component samples to %s\n",
+                         t1Samples.size(), t1CsvPath.c_str());
+@@ -236,7 +236,7 @@ void RealTimeScheduler::ioThreadLoop()
+             continue;
+         }
+         int r = poll(pfds.data(), pfds.size(), 1 /* ms: also bounds shutdown latency */);
+-        int64_t readyObservedNs = rtschedNowMonoNs();
++        int64_t pollReturnNs = rtschedNowMonoNs();
+         if (r <= 0)
+             continue;
+         for (size_t i = 0; i < pfds.size(); ++i) {
+@@ -258,7 +258,8 @@ void RealTimeScheduler::ioThreadLoop()
+                     IngressSlot& s = ring[h & (RING_CAP - 1)];
+                     int len = (int)std::min((ssize_t)sizeof(s.data), n);
+                     s.fd = fd; s.len = len;
+-                    s.tReadyObservedNs = readyObservedNs;
++                    s.tPollReturnNs = pollReturnNs;
++                    s.tReadDoneNs = rtschedNowMonoNs();
+                     memcpy(s.data, buf, len);
+                     s.tEnqueueNs = rtschedNowMonoNs();
+                     ringHead.store(h + 1, std::memory_order_release);
+@@ -301,12 +302,12 @@ bool RealTimeScheduler::drainIngress()
+         if (cb) {
+             int64_t dequeueNs = rtschedNowMonoNs();
+-            if (cb->injectReadFrame(s.fd, s.data, s.len, s.tReadyObservedNs))
++            if (cb->injectReadFrame(s.fd, s.data, s.len, s.tReadDoneNs))
+                 any = true;
+             int64_t doneNs = rtschedNowMonoNs();
+-            int64_t ioNs = s.tEnqueueNs - s.tReadyObservedNs;
++            int64_t ioNs = s.tEnqueueNs - s.tPollReturnNs;
+             int64_t queueNs = dequeueNs - s.tEnqueueNs;
+             int64_t serviceNs = doneNs - dequeueNs;
+-            int64_t lat = doneNs - s.tReadyObservedNs;
++            int64_t lat = doneNs - s.tPollReturnNs;
+             ioMaxNs = std::max(ioMaxNs, ioNs);
+             queueMaxNs = std::max(queueMaxNs, queueNs);
+             serviceMaxNs = std::max(serviceMaxNs, serviceNs);

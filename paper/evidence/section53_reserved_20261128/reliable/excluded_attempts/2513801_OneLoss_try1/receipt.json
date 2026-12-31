@@ -1,0 +1,86 @@
+{
+  "valid": false,
+  "rc": 4,
+  "progress": true,
+  "exits": {
+    "sim": [
+      "0"
+    ],
+    "pub": [
+      "0"
+    ],
+    "sub": [
+      "0"
+    ]
+  },
+  "thermal": true,
+  "heat": {
+    "/sys/devices/system/cpu/cpu11/thermal_throttle/package_throttle_count": 12,
+    "/sys/devices/system/cpu/cpu9/thermal_throttle/package_throttle_count": 12,
+    "/sys/devices/system/cpu/cpu7/thermal_throttle/package_throttle_count": 12,
+    "/sys/devices/system/cpu/cpu5/thermal_throttle/package_throttle_count": 12,
+    "/sys/devices/system/cpu/cpu3/thermal_throttle/package_throttle_count": 12,
+    "/sys/devices/system/cpu/cpu1/thermal_throttle/package_throttle_count": 12,
+    "/sys/devices/system/cpu/cpu10/thermal_throttle/package_throttle_count": 12,
+    "/sys/devices/system/cpu/cpu8/thermal_throttle/core_throttle_count": 12,
+    "/sys/devices/system/cpu/cpu8/thermal_throttle/package_throttle_count": 12,
+    "/sys/devices/system/cpu/cpu6/thermal_throttle/package_throttle_count": 12,
+    "/sys/devices/system/cpu/cpu4/thermal_throttle/package_throttle_count": 12,
+    "/sys/devices/system/cpu/cpu2/thermal_throttle/core_throttle_count": 12,
+    "/sys/devices/system/cpu/cpu2/thermal_throttle/package_throttle_count": 12,
+    "/sys/devices/system/cpu/cpu0/thermal_throttle/package_throttle_count": 12
+  },
+  "before": {
+    "/sys/devices/system/cpu/cpu11/thermal_throttle/core_throttle_count": 317,
+    "/sys/devices/system/cpu/cpu11/thermal_throttle/package_throttle_count": 27485,
+    "/sys/devices/system/cpu/cpu9/thermal_throttle/core_throttle_count": 550,
+    "/sys/devices/system/cpu/cpu9/thermal_throttle/package_throttle_count": 27485,
+    "/sys/devices/system/cpu/cpu7/thermal_throttle/core_throttle_count": 77,
+    "/sys/devices/system/cpu/cpu7/thermal_throttle/package_throttle_count": 27485,
+    "/sys/devices/system/cpu/cpu5/thermal_throttle/core_throttle_count": 317,
+    "/sys/devices/system/cpu/cpu5/thermal_throttle/package_throttle_count": 27485,
+    "/sys/devices/system/cpu/cpu3/thermal_throttle/core_throttle_count": 550,
+    "/sys/devices/system/cpu/cpu3/thermal_throttle/package_throttle_count": 27485,
+    "/sys/devices/system/cpu/cpu1/thermal_throttle/core_throttle_count": 77,
+    "/sys/devices/system/cpu/cpu1/thermal_throttle/package_throttle_count": 27485,
+    "/sys/devices/system/cpu/cpu10/thermal_throttle/core_throttle_count": 99,
+    "/sys/devices/system/cpu/cpu10/thermal_throttle/package_throttle_count": 27485,
+    "/sys/devices/system/cpu/cpu8/thermal_throttle/core_throttle_count": 26269,
+    "/sys/devices/system/cpu/cpu8/thermal_throttle/package_throttle_count": 27485,
+    "/sys/devices/system/cpu/cpu6/thermal_throttle/core_throttle_count": 368,
+    "/sys/devices/system/cpu/cpu6/thermal_throttle/package_throttle_count": 27485,
+    "/sys/devices/system/cpu/cpu4/thermal_throttle/core_throttle_count": 99,
+    "/sys/devices/system/cpu/cpu4/thermal_throttle/package_throttle_count": 27485,
+    "/sys/devices/system/cpu/cpu2/thermal_throttle/core_throttle_count": 26269,
+    "/sys/devices/system/cpu/cpu2/thermal_throttle/package_throttle_count": 27485,
+    "/sys/devices/system/cpu/cpu0/thermal_throttle/core_throttle_count": 368,
+    "/sys/devices/system/cpu/cpu0/thermal_throttle/package_throttle_count": 27485
+  },
+  "after": {
+    "/sys/devices/system/cpu/cpu11/thermal_throttle/core_throttle_count": 317,
+    "/sys/devices/system/cpu/cpu11/thermal_throttle/package_throttle_count": 27497,
+    "/sys/devices/system/cpu/cpu9/thermal_throttle/core_throttle_count": 550,
+    "/sys/devices/system/cpu/cpu9/thermal_throttle/package_throttle_count": 27497,
+    "/sys/devices/system/cpu/cpu7/thermal_throttle/core_throttle_count": 77,
+    "/sys/devices/system/cpu/cpu7/thermal_throttle/package_throttle_count": 27497,
+    "/sys/devices/system/cpu/cpu5/thermal_throttle/core_throttle_count": 317,
+    "/sys/devices/system/cpu/cpu5/thermal_throttle/package_throttle_count": 27497,
+    "/sys/devices/system/cpu/cpu3/thermal_throttle/core_throttle_count": 550,
+    "/sys/devices/system/cpu/cpu3/thermal_throttle/package_throttle_count": 27497,
+    "/sys/devices/system/cpu/cpu1/thermal_throttle/core_throttle_count": 77,
+    "/sys/devices/system/cpu/cpu1/thermal_throttle/package_throttle_count": 27497,
+    "/sys/devices/system/cpu/cpu10/thermal_throttle/core_throttle_count": 99,
+    "/sys/devices/system/cpu/cpu10/thermal_throttle/package_throttle_count": 27497,
+    "/sys/devices/system/cpu/cpu8/thermal_throttle/core_throttle_count": 26281,
+    "/sys/devices/system/cpu/cpu8/thermal_throttle/package_throttle_count": 27497,
+    "/sys/devices/system/cpu/cpu6/thermal_throttle/core_throttle_count": 368,
+    "/sys/devices/system/cpu/cpu6/thermal_throttle/package_throttle_count": 27497,
+    "/sys/devices/system/cpu/cpu4/thermal_throttle/core_throttle_count": 99,
+    "/sys/devices/system/cpu/cpu4/thermal_throttle/package_throttle_count": 27497,
+    "/sys/devices/system/cpu/cpu2/thermal_throttle/core_throttle_count": 26281,
+    "/sys/devices/system/cpu/cpu2/thermal_throttle/package_throttle_count": 27497,
+    "/sys/devices/system/cpu/cpu0/thermal_throttle/core_throttle_count": 368,
+    "/sys/devices/system/cpu/cpu0/thermal_throttle/package_throttle_count": 27497
+  },
+  "restored": true
+}

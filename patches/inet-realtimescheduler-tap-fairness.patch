@@ -1,0 +1,74 @@
+diff --git a/src/inet/common/scheduler/RealTimeScheduler.cc b/src/inet/common/scheduler/RealTimeScheduler.cc
+index 157a521..f93d5eb 100644
+--- a/src/inet/common/scheduler/RealTimeScheduler.cc
++++ b/src/inet/common/scheduler/RealTimeScheduler.cc
+@@ -16,6 +16,8 @@
+ #include "inet/common/packet/Packet.h"
+ #include "inet/common/packet/chunk/BytesChunk.h"
+ 
++#include <cstdlib>   // getenv, atoll (HIL fix: configurable TAP poll interval)
++
+ #if defined(_WIN32) || defined(__WIN32__) || defined(WIN32) || defined(__CYGWIN__) || defined(_WIN64)
+ #include <ws2tcpip.h>
+ #endif // if defined(_WIN32) || defined(__WIN32__) || defined(WIN32) || defined(__CYGWIN__) || defined(_WIN64)
+@@ -60,6 +62,9 @@ void RealTimeScheduler::removeCallback(int fd, ICallback *callback)
+ void RealTimeScheduler::startRun()
+ {
+     baseTime = opp_get_monotonic_clock_nsecs();
++    lastTapPollTime = baseTime;
++    if (const char *env = getenv("INET_RTSCHED_TAP_POLL_US"))
++        tapPollIntervalNs = atoll(env) * 1000;
+ }
+ 
+ void RealTimeScheduler::endRun()
+@@ -181,11 +186,27 @@ cEvent *RealTimeScheduler::takeNextEvent()
+             }
+         }
+         else {
+-            // we're behind -- customized versions of this class may
+-            // alert if we're too much behind, whatever that means
+-            // NOTE: this is commented out because it generates too much noise by default
+-//            int64_t diffTime = curTime - targetTime;
+-//            EV_TRACE << "We are behind: " << diffTime * 1e-9 << " seconds\n";
++            // We're behind real time: the next internal event is already due.
++            // Under a dense internal event stream (e.g. TAS gates + gPTP at fs
++            // resolution) this branch would otherwise NEVER poll the external
++            // file descriptors, starving TAP input so that real ingress frames
++            // pile up in the kernel buffer (seconds of standing latency, loss,
++            // and eventually a "bad file descriptor" crash). Guarantee a
++            // bounded-rate non-blocking poll so external I/O keeps flowing no
++            // matter how heavy the internal event load is.
++            if (curTime - lastTapPollTime >= tapPollIntervalNs) {
++                lastTapPollTime = curTime;
++                // Drain the fds (bounded, so a burst can't starve internal
++                // events): one non-blocking poll reads at most one frame per fd,
++                // so loop to clear any kernel-side ingress backlog quickly instead
++                // of at one-frame-per-poll (which turned bursts into ~200 ms tails
++                // on low-rate flows).
++                bool any = false;
++                for (int k = 0; k < tapMaxDrainPerPoll && receiveWithTimeout(0); ++k)
++                    any = true;
++                if (any)
++                    continue; // TAP events were inserted; re-peek so ordering/ASSERT hold
++            }
+         }
+ 
+         cEvent *tmp = sim->getFES()->removeFirst();
+diff --git a/src/inet/common/scheduler/RealTimeScheduler.h b/src/inet/common/scheduler/RealTimeScheduler.h
+index 0cc3c75..0d447fc 100644
+--- a/src/inet/common/scheduler/RealTimeScheduler.h
++++ b/src/inet/common/scheduler/RealTimeScheduler.h
+@@ -46,6 +46,13 @@ class INET_API RealTimeScheduler : public cScheduler
+ 
+     int64_t baseTime = 0; // in nanoseconds, as returned by opp_get_monotonic_clock_nsecs()
+ 
++    // HIL fix: guarantee a bounded-rate poll of the external file descriptors even
++    // when a dense internal event stream keeps the scheduler "behind", so real
++    // TAP I/O is never starved. Override the interval via env INET_RTSCHED_TAP_POLL_US.
++    int64_t lastTapPollTime = 0;         // ns, wall-clock time of the last fd poll
++    int64_t tapPollIntervalNs = 100000;  // 100 us default
++    int tapMaxDrainPerPoll = 64;         // max non-blocking reads per poll (bounds burst work)
++
+   protected:
+     class INET_API BeginSimulationEvent : public cEvent {
+       public:

@@ -1,0 +1,13 @@
+node	port	interface_bps	channel_bps	gap_seconds
+ecu_pub	0	1e+09	1e+09	
+edge_sw1	0	1e+09	1e+09	9.6e-08
+edge_sw1	1	1e+09	1e+09	9.6e-08
+edge_sw1	2	1e+09	1e+09	9.6e-08
+core_sw1	0	1e+09	1e+09	9.6e-08
+core_sw1	1	1e+09	1e+09	9.6e-08
+core_sw2	0	1e+09	1e+09	9.6e-08
+core_sw2	1	1e+09	1e+09	9.6e-08
+edge_sw2	0	1e+09	1e+09	9.6e-08
+edge_sw2	1	1e+09	1e+09	9.6e-08
+edge_sw2	2	1e+09	1e+09	9.6e-08
+ecu_sub	0	1e+09	1e+09	

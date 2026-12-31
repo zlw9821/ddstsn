@@ -1,0 +1,18 @@
+governor: performance @ 800000kHz turbo=1 max_perf_pct=100 RT=1 RECORD=0 simcpu=2 sub=[5/p0] pub=[4/p0]
+THERMAL_START temp_mC=51000 package_throttle=27497 sim_core_throttle=26281 io_core_throttle=550
+=== reset network ===
+=== start sim ===
+tapa: tapa             UP             4e:99:53:40:59:df <BROADCAST,MULTICAST,UP,LOWER_UP> 
+sim thread placement (PID 1094130):
+    PID     TID PSR CLS RTPRIO PRI COMMAND
+1094130 1094130   2  FF     80 120 tsn
+1094130 1094132   3  FF     80 120 tsn
+  tid=1094130 allowed=2
+  tid=1094132 allowed=3
+dds_sub run_delay over 24s: 515 ms  [pid 1094145]
+csv lines: 24253 -> /home/burong/rtdots_section53_reserved_20261128/reliable/2513806_OneLoss_try1/latency_log.csv
+publisher ledger rows: 24358 -> /home/burong/rtdots_section53_reserved_20261128/reliable/2513806_OneLoss_try1/publisher_send.csv
+<!> Simulation time limit reached -- at t=42s, event #743148
+FIDELITY_GATE samples=29 steady_speed_median=0.999964 steady_speed_min=0.999148 -> PASS
+THERMAL_END temp_mC=63000 package_throttle=27498 sim_core_throttle=26282 io_core_throttle=550
+THERMAL_GATE throttle_count_changed -> FAIL

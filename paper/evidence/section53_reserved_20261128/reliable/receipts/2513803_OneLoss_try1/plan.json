@@ -1,0 +1,16 @@
+{
+  "seed": 2513803,
+  "delays_us": [
+    0,
+    2280,
+    3500,
+    1080
+  ],
+  "first_fault": 1350,
+  "arms": [
+    "TwoLoss",
+    "OneLoss"
+  ],
+  "arm": "OneLoss",
+  "qualification": false
+}

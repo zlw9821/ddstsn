@@ -1,0 +1,76 @@
+{
+  "same_boot_and_inputs_at_close": true,
+  "input_fingerprints": {
+    "host": "ubuntu",
+    "boot_id": "6b4093f4-94a7-4e48-8797-1cec53bc3eca",
+    "time_ns": 1795849290991966520,
+    "files": {
+      "/home/burong/dds_over_tsn/ddstsn/dds/pub.xml": "c0da11b193f8875d0f80d1b46895966c48372ded0b1dffb15960f2512186e361",
+      "/home/burong/dds_over_tsn/ddstsn/dds/setup.sh": "4a29ffb4b5fc8d813dc3274c3975ad4d5807f7db79d3fdfacba5ab3339abacf8",
+      "/home/burong/dds_over_tsn/ddstsn/dds/sub.xml": "ea6c3dfc7505d8e9d56f5560e402876426c7d7671dd0c9603b2bcd61254681f3",
+      "/home/burong/dds_over_tsn/ddstsn/experiments/backlog_repair/formal_cpu_layout.py": "7a208f6571f6bf5136df3d3061c21795de6bc7cefb1ef844e2a79bcfbd41b177",
+      "/home/burong/dds_over_tsn/ddstsn/experiments/backlog_repair/repair.ini": "3773f61d199e911aeb807437f6ec9c525fcb6a8f5b49af819d3570427363c612",
+      "/home/burong/dds_over_tsn/ddstsn/experiments/control_video_feasibility/case.ini": "c167c8e206d30add5064f2734067f9390eff48194f1556d7b7c9567ef30a067b",
+      "/home/burong/dds_over_tsn/ddstsn/experiments/control_video_feasibility/case_frer.ini": "90d084260b5d801749d10262d963818d7e99cc05f3a31cb268f2a8180d08d0b9",
+      "/home/burong/dds_over_tsn/ddstsn/experiments/network_reference_v1/omnetpp.ini": "43fe6f0c7c7e7d24d6bfe2fc651d6377eea8433a37c5596f7b1d7543ac03cdd4",
+      "/home/burong/dds_over_tsn/ddstsn/experiments/shared_egress_pilot/pilot.ini": "94c01b1ffbfea6a999a299062a7a3186d68147bf1bbf99cf44280438ff48763a",
+      "/home/burong/dds_over_tsn/ddstsn/experiments/single_frame_pilot/pilot.ini": "1cb297b2657dbb71609945a6cb3f12d000f2ea50c55bda58d7d783c75d275146",
+      "/home/burong/dds_over_tsn/ddstsn/experiments/upstream_inet_v1/omnetpp.ini": "4711ea982b4261cb61d8453e00e45cec862649faba1a075d556358e482da187b",
+      "/home/burong/dds_over_tsn/ddstsn/tsn/simulation/dds_tsn_hybrid/omnetpp.ini": "22471de50756b826657e5296d7f371100489582f74be6961a9bc19331efe1eb1",
+      "/home/burong/dds_over_tsn/ddstsn/tsn/tsn": "772bb33e76a384b78d4f3e01299789b9ca94ac3829144d8e45d1512641a9f65b",
+      "/home/burong/rtdots_backlog_repair_new/burst_fix_build/inet/src/libINET.so": "6d255b08efcc52c3420227ec5998ac20c076864dcacca25158e6188a2b14f491",
+      "/home/burong/rtdots_shared_egress_pilot_20261126/build/dds_sub": "f761c93f30f26d90cc4867af6d023e7387211b0dad7f97b42fb271278388024b",
+      "/home/burong/rtdots_single_frame_best_effort_20261126/build/dds_pub": "aa8b16f4e256b84d10700120e10c65a8caf4397c7f79bbc9be6f8f75c3665ec7",
+      "/home/burong/rtdots_single_frame_best_effort_20261126/build/dds_sub": "7fd0704e3fed13e2c9434efe8d878b2eeef0f613dc8b3428822462a7ddafbc7e",
+      "/home/burong/rtdots_single_frame_confirmation_20261126/build/dds_pub": "e517896bd1613b256fc6137d2fc92cb9cd40cfcd5cff08690b8812db2178630e",
+      "/home/burong/rtdots_single_frame_confirmation_20261126/fixture_ned/simulation/dds_normal/DdsNormalNetwork.ned": "3fb9cd264c8c270440126a04ac0a076edefed84477c102d5d781913a7d8aa128",
+      "/home/burong/rtdots_single_frame_confirmation_20261126/fixture_ned/simulation/dds_tsn_base/DdsTsnNetwork.ned": "4df2b614ef856af37bb609ec8c5a9767ae30387329980d74d493c1528b11516d",
+      "/home/burong/rtdots_single_frame_confirmation_20261126/fixture_ned/simulation/dds_tsn_hybrid/DdsTsnNetwork.ned": "34347565145f20bd955260dd5cb9f763cfdb4f214fb72e4054acd426667c9db1",
+      "/home/burong/rtdots_single_frame_confirmation_20261126/fixture_ned/simulation/dds_tsn_hybrid/LinearTsnNetwork.ned": "db2c3d1a7e3c25867f2b8ad50683f7666d958a92248cdcad09185cfe75d8a4ca",
+      "/home/burong/rtdots_single_frame_confirmation_20261126/fixture_ned/simulation/dds_tsn_hybrid/LinearTsnNetwork7.ned": "536fe4fa79caef53ed12c2c5e2019c79195501b008fec38373ab03c42fd0081a",
+      "/home/burong/rtdots_single_frame_confirmation_20261126/fixture_ned/simulation/dds_tsn_hybrid/SchedulerLoad.ned": "c8762207780a4ba4daec5079220060875788a688d4ecc6d6e9148b6361a6c35e"
+    }
+  },
+  "host_after": {
+    "effective": "0-11",
+    "isolated": "",
+    "max_perf_pct": "100",
+    "no_turbo": "0",
+    "rt_runtime_us": "950000"
+  },
+  "families": {
+    "reliable": {
+      "valid": 16,
+      "start_temperature_mC": [
+        50000,
+        53000
+      ],
+      "traces_covering_window": 80,
+      "thermal_attempts": [
+        "2513801_OneLoss_try1",
+        "2513806_OneLoss_try1"
+      ],
+      "kernel_activity_on_siblings_ms": {
+        "8": 1.481,
+        "9": 0.847,
+        "10": 1.689,
+        "11": 27.603
+      }
+    },
+    "best_effort": {
+      "valid": 16,
+      "start_temperature_mC": [
+        50000,
+        53000
+      ],
+      "traces_covering_window": 80,
+      "thermal_attempts": [],
+      "kernel_activity_on_siblings_ms": {
+        "8": 1.643,
+        "9": 0.928,
+        "10": 0.417,
+        "11": 27.62
+      }
+    }
+  }
+}

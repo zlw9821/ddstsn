@@ -1,0 +1,18 @@
+{
+  "groups": {
+    "sim": [
+      "2-3,8-9",
+      "isolated"
+    ],
+    "pub": [
+      "4,10",
+      "isolated"
+    ],
+    "sub": [
+      "5,11",
+      "isolated"
+    ]
+  },
+  "management": "0-1,6-7",
+  "active_from": 496748858934662
+}

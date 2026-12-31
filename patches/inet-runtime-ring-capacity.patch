@@ -1,0 +1,102 @@
+diff --git a/src/inet/common/scheduler/RealTimeScheduler.h b/src/inet/common/scheduler/RealTimeScheduler.h
+--- a/src/inet/common/scheduler/RealTimeScheduler.h
++++ b/src/inet/common/scheduler/RealTimeScheduler.h
+@@ -116,7 +116,11 @@ class INET_API RealTimeScheduler : public cScheduler
+         uint32_t batchSize;
+         uint32_t batchPosition;
+     };
+-    static const uint32_t RING_CAP = 4096;   // power of two; ~8.5 MB
++    static const uint32_t DEFAULT_RING_CAPACITY = 4096;
++    static const uint32_t MIN_RING_CAPACITY = 64;
++    static const uint32_t MAX_RING_CAPACITY = 65536;
++    uint32_t ringCapacity = DEFAULT_RING_CAPACITY;  // immutable while I/O thread runs
++    uint32_t ringMask = DEFAULT_RING_CAPACITY - 1;  // capacity is validated as power of two
+     static const uint32_t T1_SAMPLE_CAP = 1000000;
+     IngressSlot *ring = nullptr;
+     std::atomic<uint32_t> ringHead{0};       // producer = I/O thread
+diff --git a/src/inet/common/scheduler/RealTimeScheduler.cc b/src/inet/common/scheduler/RealTimeScheduler.cc
+--- a/src/inet/common/scheduler/RealTimeScheduler.cc
++++ b/src/inet/common/scheduler/RealTimeScheduler.cc
+@@ -113,6 +113,16 @@ void RealTimeScheduler::startRun()
+         drainWhileWaiting = atoi(env) != 0;
+     if (const char *env = getenv("INET_RTSCHED_DRAIN_BEFORE_DISPATCH"))
+         drainBeforeDispatch = atoi(env) != 0;
++    ringCapacity = DEFAULT_RING_CAPACITY;
++    if (const char *env = getenv("INET_RTSCHED_RING_CAPACITY")) {
++        const int64_t value = atoll(env);
++        if (value < MIN_RING_CAPACITY || value > MAX_RING_CAPACITY ||
++                (value & (value - 1)) != 0)
++            throw cRuntimeError("INET_RTSCHED_RING_CAPACITY must be a power of two in [%u,%u]",
++                    MIN_RING_CAPACITY, MAX_RING_CAPACITY);
++        ringCapacity = (uint32_t)value;
++    }
++    ringMask = ringCapacity - 1;
+     maxInjectWaitNs = 0;
+     if (const char *env = getenv("INET_RTSCHED_MAX_INJECT_WAIT_US")) {
+         const int64_t valueUs = atoll(env);
+@@ -123,8 +133,8 @@ void RealTimeScheduler::startRun()
+     maxRingDepth = 0;
+     if (const char *env = getenv("INET_RTSCHED_MAX_RING_DEPTH")) {
+         const int64_t value = atoll(env);
+-        if (value < 0 || value > RING_CAP)
+-            throw cRuntimeError("INET_RTSCHED_MAX_RING_DEPTH must be in [0,%u]", RING_CAP);
++        if (value < 0 || value > ringCapacity)
++            throw cRuntimeError("INET_RTSCHED_MAX_RING_DEPTH must be in [0,%u]", ringCapacity);
+         maxRingDepth = (uint32_t)value;
+     }
+     if (const char *env = getenv("INET_RTSCHED_MEASURE_START_MS"))
+@@ -145,7 +155,7 @@ void RealTimeScheduler::startRun()
+     fdAttemptCount = fdReadyCount = 0;
+ 
+     if (ioThreadMode) {
+-        ring = new IngressSlot[RING_CAP];
++        ring = new IngressSlot[ringCapacity];
+         ringHead.store(0); ringTail.store(0); ringDropped.store(0); ringHighWater.store(0);
+         injMaxNs.store(0); injSumNs.store(0); injCount.store(0); ioErrno.store(0);
+         ioMaxNs = queueMaxNs = serviceMaxNs = 0;
+@@ -173,9 +183,9 @@ void RealTimeScheduler::endRun()
+         maxFdAttemptGapNs = std::max(maxFdAttemptGapNs, measureEndNs - lastFdAttemptNs);
+     if (ioThreadMode) {
+         stopIoThread();
+-        fprintf(stderr, "[RTSCHED-CORE] drain_wait=%d drain_predispatch=%d drain_attempts=%llu "
++        fprintf(stderr, "[RTSCHED-CORE] drain_wait=%d drain_predispatch=%d ring_capacity=%u drain_attempts=%llu "
+                 "max_drain_gap_us=%.1f ring_high_water=%u ring_drops=%llu\n",
+-                drainWhileWaiting, drainBeforeDispatch,
++                drainWhileWaiting, drainBeforeDispatch, ringCapacity,
+                 (unsigned long long)drainAttemptCount, maxDrainGapNs / 1000.0,
+                 ringHighWater.load(), (unsigned long long)ringDropped.load());
+         fprintf(stderr, "[RTSCHED-GUARD] max_inject_wait_us=%.1f max_ring_depth=%u violations=%llu\n",
+@@ -314,13 +324,13 @@ void RealTimeScheduler::ioThreadLoop()
+                 if (n > 0) {
+                     uint32_t h = ringHead.load(std::memory_order_relaxed);
+                     uint32_t t = ringTail.load(std::memory_order_acquire);
+-                    if (h - t >= RING_CAP) {           // ring full: sized so this never happens
++                    if (h - t >= ringCapacity) {
+                         callbacks[i]->observeIoReadFrame(fd, buf, (int)n, true);
+                         ringDropped.fetch_add(1, std::memory_order_relaxed);
+                         break;
+                     }
+                     callbacks[i]->observeIoReadFrame(fd, buf, (int)n, false);
+-                    IngressSlot& s = ring[h & (RING_CAP - 1)];
++                    IngressSlot& s = ring[h & ringMask];
+                     int len = (int)std::min((ssize_t)sizeof(s.data), n);
+                     s.fd = fd; s.len = len;
+                     s.tPollReturnNs = pollReturnNs;
+@@ -368,7 +378,7 @@ bool RealTimeScheduler::drainIngress()
+ 
+     const uint32_t depth = h - t;
+     const int64_t guardNowNs = rtschedNowMonoNs();
+-    const int64_t oldestWaitNs = guardNowNs - ring[t & (RING_CAP - 1)].tPollReturnNs;
++    const int64_t oldestWaitNs = guardNowNs - ring[t & ringMask].tPollReturnNs;
+     const uint64_t drops = ringDropped.load(std::memory_order_acquire);
+     const bool waitExceeded = maxInjectWaitNs > 0 && oldestWaitNs > maxInjectWaitNs;
+     const bool depthExceeded = maxRingDepth > 0 && depth > maxRingDepth;
+@@ -395,7 +405,7 @@ bool RealTimeScheduler::drainIngress()
+     uint32_t batchPosition = 0;
+     bool any = false;
+     while (t != h) {
+-        IngressSlot& s = ring[t & (RING_CAP - 1)];
++        IngressSlot& s = ring[t & ringMask];
+         ICallback *cb = nullptr;
+         for (auto& en : callbackEntries)
+             if (en.fd == s.fd) { cb = en.callback; break; }

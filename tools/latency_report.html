@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RT-DoTS · 端到端时延报告</title>
+<style>
+:root{color-scheme:light;--ink:#172a34;--muted:#536770;--line:#ccd8dc;--teal:#006b63;--tint:#e5f5f1;--warn:#933b12;--warm:#fff2e8}
+*{box-sizing:border-box}body{margin:0;background:#f4f7f7;color:var(--ink);font:15px/1.55 Inter,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1260px;margin:auto;padding:28px 30px 56px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,36px);letter-spacing:-.035em}h2{font-size:20px}h3{font-size:16px;margin:18px 0 5px}p{margin:6px 0}.muted,small,summary{color:var(--muted)}
+header{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:18px}header small{font-weight:700;letter-spacing:.07em}
+label{display:block;font-size:13px;color:var(--muted)}button,select,input{font:inherit;border:1px solid #afc1c4;background:white;border-radius:5px;padding:5px 9px;color:var(--ink);max-width:100%}button,select,summary{cursor:pointer}button:hover,button:focus-visible{background:var(--tint)}:focus-visible{outline:2px solid var(--teal);outline-offset:2px}button:disabled{cursor:default;opacity:.45}
+.card{background:white;border:1px solid var(--line);border-radius:9px;padding:18px 20px;margin-bottom:14px;min-width:0}.columns{display:grid;grid-template-columns:minmax(215px,26%) minmax(0,1fr);gap:14px;align-items:start}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;white-space:nowrap;padding:7px 9px;border-bottom:1px solid #e2eaeb}th{font-size:12px;font-weight:600;color:var(--muted)}.link{padding:0;border:0;color:var(--teal);background:transparent;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.chip{display:inline-block;padding:1px 7px;border-radius:4px;font-size:13px;background:#eef1f2;white-space:nowrap}.timely{background:var(--tint);color:var(--teal)}.late,.missing{background:var(--warm);color:var(--warn)}.deadline{background:var(--warm)}.active{background:#eaf5f3}
+.filter{display:grid;gap:8px;margin:8px 0}.filter input,.filter select{width:100%}.pager,.headline{display:flex;align-items:center;justify-content:space-between;gap:10px}.pager{margin-top:10px;font-size:13px}.basic{margin:8px 0;padding:8px 12px;background:#f1f6f6;border-left:3px solid #698b8b}.finding{margin:9px 0;padding:10px 12px;background:var(--tint);border-left:3px solid var(--teal)}
+details{margin-top:12px}details p{overflow-wrap:anywhere}#source{text-wrap:pretty;font-size:13px}.runid{font-family:ui-monospace,monospace;font-size:13px}
+@media(max-width:740px){main{padding:14px 10px 36px}header{align-items:start;flex-direction:column;gap:8px}.columns{grid-template-columns:1fr}.card{padding:12px}.filter{grid-template-columns:1fr 1fr}#list{max-height:160px;overflow:auto}th,td{padding:5px 7px}}
+</style></head><body><main>
+<header><div><small>RT-DoTS</small><h1>端到端时延报告</h1></div><label>实验运行<br><select id="run" class="runid"></select></label></header>
+<section class="card"><h2>主题统计</h2><p id="scope" class="muted"></p><div class="scroll" id="stats"></div><details><summary>统计口径与输入文件</summary><p id="source"></p></details></section>
+<div class="columns"><aside class="card"><h2>消息索引</h2><div class="filter"><label>筛选<select id="filter"></select></label><label>查序号<input id="search" type="search" placeholder="输入完整或部分序号"></label></div><div id="list"></div><div class="pager"><button id="prev" aria-label="上一页">‹</button><span id="count"></span><button id="next" aria-label="下一页">›</button></div></aside>
+<section class="card" id="detail" aria-label="消息详情"></section></div>
+</main><script type="application/json" id="report-data"><!--REPORT_DATA--></script>
+<script>
+'use strict';
+const data = JSON.parse(document.getElementById('report-data').textContent);
+const $ = id => document.getElementById(id);
+const labels = {ready:'应用消息就绪',publish:'发布端记录发送',read:'入口 TAP 读取完成',commit:'提交模型入口事件',entry:'首次实际入模',enqueue:'末级队列入队',dequeue:'末级队列出队',write_begin:'开始写回 TAP',write_end:'写回 TAP 返回',udp_enter:'开始本次 UDP 收包调用',udp:'UDP 收包返回',callback:'订阅回调开始',take:'订阅端首次取样'};
+const states = {timely:'按期', late:'超期', missing:'未见取样', unknown:'无法判定'};
+const filters = {all:'全部消息',received:'已取样',timely:'按期',late:'超期',caughtLate:'赶上窗口仍超期',held:'有按序等待证据',fault:'故障目标',missing:'未见取样',unknown:'无法判定'};
+const fmt = n => n == null ? '—' : (n/1000000).toFixed(6);
+const number = n => n == null ? '—' : n.toLocaleString('en-US');
+const exists = v => v !== undefined && v !== null;
+const node = (type, text, cls) => {const e=document.createElement(type);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
+function button(text, action, cls='link'){const e=node('button',text,cls);e.type='button';e.onclick=action;return e;}
+function table(headings){const t=node('table'),hr=t.createTHead().insertRow();for(const text of headings)hr.append(node('th',text));t.createTBody();return t;}
+function line(t,values,cls){const row=t.tBodies[0].insertRow();if(cls)row.className=cls;for(const v of values){const c=row.insertCell();if(v instanceof Node)c.append(v);else c.textContent=v;}return row;}
+function scroll(t){const div=node('div',null,'scroll');div.append(t);return div;}
+function badge(r){return node('span',states[r.status],'chip '+r.status);}
+function modelTime(tick,scale){if(tick==null)return '—';return scale==null ? String(tick)+' tick' : (Number(BigInt(tick))*10**(scale+3)).toFixed(6)+' ms';}
+function modelDiff(a,b,scale){return modelTime((BigInt(a)-BigInt(b)).toString(),scale);}
+const opts = (select,values) => {for(const [key,val] of Object.entries(values)){const o=node('option',val);o.value=key;select.append(o);}};
+const perPage=10;
+let run=data.runs[0], topic=data.focus[0], seq=data.focus[1], filter='all', query='', page=0;
+const rows=()=>run.topics[topic], budget=()=>data.budgets[topic];
+function matches(r){if(!String(r.seq).includes(query))return false;switch(filter){
+case 'all':return true;case 'received':return exists(r.w.take);case 'held':return !!r.held?.length;case 'fault':return exists(r.fault);
+case 'caughtLate':return r.caught===true && r.status==='late';default:return r.status===filter;}}
+function navigate(t,s,mode='all'){topic=t;filter=mode;query='';page=0;seq=s;
+  const set=rows().filter(matches);if(!set.some(r=>r.seq===seq))seq=set[0]?.seq;
+  if(seq!=null)page=Math.floor(set.findIndex(r=>r.seq===seq)/perPage);render();}
+function setHash(){const params=new URLSearchParams({run:run.id,topic});if(seq!=null)params.set('seq',seq);
+  try{history.replaceState(null,'','#'+params);}catch(e){/* local file viewer may block history */}}
+function readHash(){const p=new URLSearchParams(location.hash.slice(1));const chosen=data.runs.find(x=>x.id===p.get('run'));if(!chosen)return;
+  const t=p.get('topic'),v=Number(p.get('seq'));if(!chosen.topics[t]?.some(r=>r.seq===v))return;
+  run=chosen;topic=t;seq=v;filter='all';query='';page=Math.floor(rows().findIndex(r=>r.seq===seq)/perPage);}
+function summary(){
+  $('scope').textContent=run.scope+'。期限从“'+labels[data.start]+'”起算，到订阅端首次取样为止。点击主题或计数可查看对应的消息。';
+  const t=table(['主题','样本','已取样','按期','超期','未见取样','无法判定','时延 p99 (ms)','赶窗仍超期','按序等待']);
+  for(const [key,s] of Object.entries(run.summary)){
+    const link=(v,f)=>button(number(v||0),()=>navigate(key,null,f));
+    const haveRepair=['entry_wire.tsv','publisher_send.csv','latency_log.csv','paths.tsv','services.tsv','reverse.tsv'].every(s=>run.sources.includes(s));
+    line(t,[button(key,()=>navigate(key,null)),link(s.total,'all'),run.has_sub?link(s.received,'received'):'缺测',link(s.timely,'timely'),link(s.late,'late'),run.population==='published'&&run.has_sub?link(s.missing,'missing'):'缺测',link(s.unknown,'unknown'),fmt(s.p99),
+      s.gateObserved ? link(s.caughtLate,'caughtLate') : '缺测',haveRepair?link(s.held,'held'):'缺测'],topic===key?'active':'');}
+  $('stats').replaceChildren(t);
+  $('source').textContent='输入文件 '+run.sources.join('、')+'。p99 取已知起点且已取样的时延按升序排列后的第 ⌈0.99n⌉ 项；有发布账本时按测量窗内接受的样本统计。仅有订阅日志时，样本数仅覆盖已收消息，发布至取样时延沿用日志的整微秒精度。空缺的探针和无法唯一匹配的观测均标为缺测。';
+  if(run.notes?.length)$('source').textContent+=' '+run.notes.join('。')+'。';
+}
+function index(){
+  $('filter').value=filter;$('search').value=query;
+  const group=rows().filter(matches),max=Math.max(0,Math.ceil(group.length/perPage)-1);page=Math.min(page,max);
+  const t=table(['序号','交付','时延 (ms)']);for(const r of group.slice(page*perPage,(page+1)*perPage)){
+    line(t,[button(String(r.seq),()=>{seq=r.seq;render();}),badge(r),fmt(r.latency)],r.seq===seq?'active':'');}
+  $('list').replaceChildren(t);$('prev').disabled=!page;$('next').disabled=page===max;
+  $('count').textContent=group.length ? (page*perPage+1)+'–'+Math.min((page+1)*perPage,group.length)+' / '+number(group.length) : '0 条消息';
+}
+function wall(d,r){
+  const w=r.w, start=w[data.start], b=budget(),deadline=exists(start)&&exists(b)?start+b:null;
+  d.append(node('h3','墙钟时间线'),node('p','单位为 ms。相邻观测间隔按实际发生顺序计算；收包调用可能早于本条消息发布。','muted'));
+  const t=table(['测点','距计时起点','距上一测点','剩余期限']);
+  const steps=Object.entries(labels).filter(([k])=>exists(w[k])).map(([k,label])=>[w[k],label]);
+  if(exists(r.fault)){
+    const requests=run.faults[topic][r.fault].requests;
+    requests.forEach((v,i)=>steps.push([v,'修复请求 '+(i+1)+' 到达反向模型入口']));
+  }
+  for(const [i,f] of (r.frames||[]).entries())if(i>0)steps.push([f.wall,'相同 DATA 第 '+(i+1)+' 次实际入模']);
+  steps.sort(([a],[b])=>a-b);
+  let prev=null;
+  for(const [stamp,label] of steps){const after=exists(w.take)&&stamp>w.take;const crosses=exists(deadline)&&prev!==null&&prev<=deadline&&stamp>deadline&&!after;
+    line(t,[label+(after?'（首次取样后）':''),exists(start)?fmt(stamp-start):'—',prev===null?'—':fmt(stamp-prev),exists(deadline)&&!after?fmt(deadline-stamp):'—'],crosses?'deadline':'');prev=stamp;}
+  d.append(scroll(t));
+  const missing=Object.keys(labels).filter(k=>!exists(w[k])&&(k!=='ready'||data.start==='ready')).map(k=>labels[k]);
+  if(missing.length)d.append(node('p','墙钟缺测或无法唯一关联：'+missing.join('、')+'。','muted'));
+  if(exists(w.write_end)&&exists(w.udp)){
+    let txt='写回 TAP 返回至 UDP 收包返回相隔 '+fmt(w.udp-w.write_end)+' ms。';
+    if(exists(w.udp_enter)&&w.udp_enter>=w.write_end)txt+='其中 '+fmt(w.udp_enter-w.write_end)+' ms 发生在接收线程发起这次调用之前，调用本身历时 '+fmt(w.udp-w.udp_enter)+' ms。';
+    else if(exists(w.udp_enter))txt+='写回返回时，这次收包调用已经开始。';
+    if(exists(deadline)&&w.write_end<=deadline&&deadline<w.udp)txt+='应用期限在这段时间内到达。';
+    d.append(node('p',txt,'finding'),node('p','内核将报文放入套接字的时刻、接收线程在此间获得 CPU 的时间未由这些测点记录。','muted'));}
+}
+function model(d,r){
+  d.append(node('h3','网络模型中的事件'));
+  if(r.caught!=null)d.append(node('p','目标发送窗口：'+(r.caught?'已赶上。':'已错过。')));
+  if(r.model){const t=table(['测点','模型时刻','距模型入口']);for(const [k,v] of Object.entries(r.model)){
+    line(t,[labels[k],modelTime(v,run.scale),r.model.entry?modelDiff(v,r.model.entry,run.scale):'—']);}d.append(scroll(t));}
+  if(r.service)d.append(node('p','末级队列出队于模型时刻 '+modelTime(r.service,run.scale)+'。'));
+  if(!r.frames?.length){if(!r.model&&!r.service)d.append(node('p','模型入口、分支和出口轨迹缺测。','muted'));return;}
+  const t=table(['DATA 入模次数','帧树编号','入模时刻（模型）','分支记录','末级出队（模型）']);
+  r.frames.forEach((f,i)=>{const branches=(f.paths||[]).map(([arm,_,drop])=>(arm===1?'A':arm===2?'B':arm)+(drop?' 丢弃':' 通过'));
+    const exits=(f.exits||[]).map(([tick,tc])=>modelTime(tick,run.scale)+' · TC'+tc);
+    const after=exists(r.w.take)&&f.wall>r.w.take;
+    line(t,[(i===0?'首次':('再次发送 '+i))+(after?'（取样后）':''),f.tree,modelTime(f.model,run.scale),branches.join(' / ')||'缺测',exits.join(' / ')||'未见出队记录']);});
+  d.append(scroll(t));
+  if(r.caught==null)d.append(node('p','此记录可定位末级队列出队。判定是否赶上预定窗口还需要该消息的目标窗口。','muted'));
+}
+function episode(d,r){
+  const comparable=data.runs.filter(x=>x!==run&&run.plan&&JSON.stringify(x.plan)===JSON.stringify(run.plan)&&x.arm!==run.arm&&run.plan.arms.includes(x.arm));
+  const peerTarget=comparable.flatMap(p=>Object.entries(p.faults[topic]||{})).find(([id,f])=>f.held.includes(r.seq))?.[0];
+  const target=r.fault??r.held?.[0]??(peerTarget!=null?Number(peerTarget):null);if(target==null)return;
+  const e=run.faults[topic]?.[target];if(!e)return;const lost=rows().find(x=>x.seq===target);
+  d.append(node('h3','故障目标与后续交付'));
+  if(r.held?.length){const ahead=modelDiff(e.repair_exit,r.frames[0].exits[0][0],run.scale);
+    d.append(node('p','在同一写端的记录中，本样本只有一次 DATA 入模。它在末级队列出队时，距 '+target+' 号首个修复帧出队还有 '+ahead+'（模型时间）；它的首次取样比 '+target+' 号晚 '+fmt(r.w.take-lost.w.take)+' ms（墙钟）。','finding'));}
+  const peers=comparable.filter(x=>x.faults[topic]?.[target]);
+  const group=[run,...peers], ids=new Set([target,...e.held]);
+  for(const p of peers)for(const k of p.faults[topic][target].held)ids.add(k);
+  const armLabel=x=>({OneLoss:'单路径',TwoLoss:'双路径 FRER'}[x.arm]||x.id);
+  const t=table(['应用序号',...group.map(x=>armLabel(x)+' · 时延 (ms) / 交付')]);
+  for(const id of [...ids].sort((a,b)=>a-b)){const vals=[button(String(id),()=>navigate(topic,id))];for(const p of group){
+    const other=p.topics[topic].find(x=>x.seq===id);if(!other){vals.push('缺测');continue;}
+    const held=other.held?.includes(target);
+    vals.push(button(fmt(other.latency)+' · '+states[other.status]+(held?' · 按序等待':''),()=>{run=p;navigate(topic,id);}));}
+    line(t,vals,id===r.seq?'active':'');}d.append(scroll(t));
+  const reqs=e.requests||[], base=lost.w[data.start];if(reqs.length&&exists(base))
+    d.append(node('p',target+' 号修复请求（反向 ACKNACK）在反向模型入口被观测到的墙钟时刻，距该消息计时起点 '+reqs.map(ns=>fmt(ns-base)).join('、')+' ms。','muted'));
+  else if(run.sources.includes('reverse.tsv'))d.append(node('p','反向记录中未见请求该写端序号的 ACKNACK。','muted'));
+  d.append(node('p','按序等待根据同一写端的 DATA、修复请求、模型出口顺序与应用取样顺序识别。读端内部何时缓存或放行该样本缺少直接测点。','muted'));
+}
+function detail(){
+  const d=$('detail');d.replaceChildren();const r=rows().find(x=>x.seq===seq);
+  if(!r){d.append(node('h2','当前筛选无匹配消息'));return;}
+  const head=node('div',null,'headline');head.append(node('h2',topic+' / '+r.seq),badge(r));d.append(head);
+  let txt=labels[data.start]+'至首次取样 '+(exists(r.latency)?fmt(r.latency)+' ms':'缺测');
+  if(exists(budget())){txt+='，期限 '+fmt(budget())+' ms';if(exists(r.latency)&&r.status==='late')txt+='，超出 '+fmt(r.latency-budget())+' ms';}else txt+='，主题期限未指定';
+  if(exists(r.logged_us))txt+='（时延来自整微秒订阅日志）';
+  d.append(node('p',txt+'。','basic'));
+  episode(d,r);
+  wall(d,r);model(d,r);
+}
+function render(){$('run').value=run.id;summary();index();detail();setHash();}
+for(const item of data.runs){const opt=node('option',item.id);opt.value=item.id;$('run').append(opt);}
+opts($('filter'),filters);
+$('run').onchange=()=>{run=data.runs.find(x=>x.id===$('run').value);const t=run.topics[topic]?topic:Object.keys(run.topics)[0];navigate(t,seq);};
+$('filter').onchange=()=>navigate(topic,null,$('filter').value);
+$('search').oninput=()=>{query=$('search').value.trim();page=0;seq=rows().find(matches)?.seq;render();};
+$('prev').onclick=()=>{page--;seq=rows().filter(matches)[page*perPage]?.seq;render();};
+$('next').onclick=()=>{page++;seq=rows().filter(matches)[page*perPage]?.seq;render();};
+readHash();if(!location.hash)page=Math.floor(rows().findIndex(r=>r.seq===seq)/perPage);render();
+window.addEventListener('hashchange',()=>{readHash();render();});
+</script></body></html>

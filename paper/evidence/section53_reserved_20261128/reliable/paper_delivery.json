@@ -1,0 +1,30 @@
+{
+  "seed": 2513801,
+  "fault_target": 2250,
+  "table3_ready_to_first_take_ns": {
+    "2250": {
+      "OneLoss": 15755516,
+      "TwoLoss": 464539
+    },
+    "2251": {
+      "OneLoss": 10754210,
+      "TwoLoss": 482972
+    },
+    "2252": {
+      "OneLoss": 5761529,
+      "TwoLoss": 498049
+    },
+    "2253": {
+      "OneLoss": 763857,
+      "TwoLoss": 426794
+    }
+  },
+  "single_path_held_followers": {
+    "missed_own_deadline": 55,
+    "met_own_deadline": 14
+  },
+  "same_sequences_on_time_with_frer_in_initial_outage": {
+    "fault_targets": 32,
+    "followers": 55
+  }
+}

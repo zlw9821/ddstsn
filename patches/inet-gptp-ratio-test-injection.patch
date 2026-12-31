@@ -1,0 +1,13 @@
+diff --git a/src/inet/linklayer/ieee8021as/Gptp.cc b/src/inet/linklayer/ieee8021as/Gptp.cc
+--- a/src/inet/linklayer/ieee8021as/Gptp.cc
++++ b/src/inet/linklayer/ieee8021as/Gptp.cc
+@@ -461,6 +461,9 @@ void Gptp::computeGmRateRatio()
+         // IEEE 802.1AS-2020 Section 10.2.11.2.1, index N is previous, 0 is last
+         clocktime_t sourceTimeDifference = sourceTime - previousSourceTime;
+         clocktime_t localTimeDifference = localTime - previousLocalTime;
++        // TEST ONLY: force one invalid sample to exercise reject-and-recover state handling.
++        if (syncReceiverProcess.followUp->getSequenceId() == 320)
++            localTimeDifference = 0;
+         if (!isValidGptpRateRatioDifference(sourceTimeDifference.raw(), localTimeDifference.raw())) {
+             if (sourceTimeDifference == 0 || localTimeDifference == 0)
+                 gmRateRatioZeroDifferenceSamples++;

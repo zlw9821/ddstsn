@@ -1,0 +1,605 @@
+{
+  "groups": 8,
+  "by_seed": [
+    {
+      "seed": 2514001,
+      "arm": "OneLoss",
+      "fault": true,
+      "episodes": 4,
+      "target_missing": 4,
+      "target_ontime": 0,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "1": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514001,
+      "arm": "OneLoss",
+      "fault": false,
+      "episodes": 4,
+      "target_missing": 0,
+      "target_ontime": 4,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "0": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514001,
+      "arm": "TwoLoss",
+      "fault": true,
+      "episodes": 4,
+      "target_missing": 0,
+      "target_ontime": 4,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "0": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514001,
+      "arm": "TwoLoss",
+      "fault": false,
+      "episodes": 4,
+      "target_missing": 0,
+      "target_ontime": 4,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "0": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514002,
+      "arm": "TwoLoss",
+      "fault": true,
+      "episodes": 4,
+      "target_missing": 0,
+      "target_ontime": 4,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "0": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514002,
+      "arm": "TwoLoss",
+      "fault": false,
+      "episodes": 4,
+      "target_missing": 0,
+      "target_ontime": 4,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "0": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514002,
+      "arm": "OneLoss",
+      "fault": true,
+      "episodes": 4,
+      "target_missing": 4,
+      "target_ontime": 0,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "1": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514002,
+      "arm": "OneLoss",
+      "fault": false,
+      "episodes": 4,
+      "target_missing": 0,
+      "target_ontime": 4,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "0": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514003,
+      "arm": "TwoLoss",
+      "fault": true,
+      "episodes": 4,
+      "target_missing": 0,
+      "target_ontime": 4,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "0": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514003,
+      "arm": "TwoLoss",
+      "fault": false,
+      "episodes": 4,
+      "target_missing": 0,
+      "target_ontime": 4,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "0": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514003,
+      "arm": "OneLoss",
+      "fault": true,
+      "episodes": 4,
+      "target_missing": 4,
+      "target_ontime": 0,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "1": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514003,
+      "arm": "OneLoss",
+      "fault": false,
+      "episodes": 4,
+      "target_missing": 0,
+      "target_ontime": 4,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "0": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514004,
+      "arm": "OneLoss",
+      "fault": true,
+      "episodes": 4,
+      "target_missing": 4,
+      "target_ontime": 0,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "1": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514004,
+      "arm": "OneLoss",
+      "fault": false,
+      "episodes": 4,
+      "target_missing": 0,
+      "target_ontime": 4,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "0": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514004,
+      "arm": "TwoLoss",
+      "fault": true,
+      "episodes": 4,
+      "target_missing": 0,
+      "target_ontime": 4,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "0": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514004,
+      "arm": "TwoLoss",
+      "fault": false,
+      "episodes": 4,
+      "target_missing": 0,
+      "target_ontime": 4,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "0": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514005,
+      "arm": "OneLoss",
+      "fault": true,
+      "episodes": 4,
+      "target_missing": 4,
+      "target_ontime": 0,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "1": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514005,
+      "arm": "OneLoss",
+      "fault": false,
+      "episodes": 4,
+      "target_missing": 0,
+      "target_ontime": 4,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "0": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514005,
+      "arm": "TwoLoss",
+      "fault": true,
+      "episodes": 4,
+      "target_missing": 0,
+      "target_ontime": 4,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "0": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514005,
+      "arm": "TwoLoss",
+      "fault": false,
+      "episodes": 4,
+      "target_missing": 0,
+      "target_ontime": 4,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "0": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514006,
+      "arm": "TwoLoss",
+      "fault": true,
+      "episodes": 4,
+      "target_missing": 0,
+      "target_ontime": 4,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "0": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514006,
+      "arm": "TwoLoss",
+      "fault": false,
+      "episodes": 4,
+      "target_missing": 0,
+      "target_ontime": 4,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "0": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514006,
+      "arm": "OneLoss",
+      "fault": true,
+      "episodes": 4,
+      "target_missing": 4,
+      "target_ontime": 0,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "1": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514006,
+      "arm": "OneLoss",
+      "fault": false,
+      "episodes": 4,
+      "target_missing": 0,
+      "target_ontime": 4,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "0": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514007,
+      "arm": "TwoLoss",
+      "fault": true,
+      "episodes": 4,
+      "target_missing": 0,
+      "target_ontime": 4,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "0": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514007,
+      "arm": "TwoLoss",
+      "fault": false,
+      "episodes": 4,
+      "target_missing": 0,
+      "target_ontime": 4,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "0": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514007,
+      "arm": "OneLoss",
+      "fault": true,
+      "episodes": 4,
+      "target_missing": 4,
+      "target_ontime": 0,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "1": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514007,
+      "arm": "OneLoss",
+      "fault": false,
+      "episodes": 4,
+      "target_missing": 0,
+      "target_ontime": 4,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "0": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514008,
+      "arm": "OneLoss",
+      "fault": true,
+      "episodes": 4,
+      "target_missing": 4,
+      "target_ontime": 0,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "1": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514008,
+      "arm": "OneLoss",
+      "fault": false,
+      "episodes": 4,
+      "target_missing": 0,
+      "target_ontime": 4,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "0": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514008,
+      "arm": "TwoLoss",
+      "fault": true,
+      "episodes": 4,
+      "target_missing": 0,
+      "target_ontime": 4,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "0": 4
+      },
+      "isolated_later_misses": 0
+    },
+    {
+      "seed": 2514008,
+      "arm": "TwoLoss",
+      "fault": false,
+      "episodes": 4,
+      "target_missing": 0,
+      "target_ontime": 4,
+      "target_duplicate": 0,
+      "target_retransmitted": 0,
+      "target_requested": 0,
+      "successor_ontime": 4,
+      "consecutive_misses": {
+        "0": 4
+      },
+      "isolated_later_misses": 0
+    }
+  ],
+  "aggregate": {
+    "OneLoss": {
+      "fault": {
+        "episodes": 32,
+        "target_missing": 32,
+        "target_ontime": 0,
+        "target_duplicate": 0,
+        "target_retransmitted": 0,
+        "target_requested": 0,
+        "successor_ontime": 32,
+        "consecutive_misses": {
+          "1": 32
+        },
+        "isolated_later_misses": 0,
+        "seeds_all_successors_ontime": 8
+      },
+      "sham": {
+        "episodes": 32,
+        "target_missing": 0,
+        "target_ontime": 32,
+        "target_duplicate": 0,
+        "target_retransmitted": 0,
+        "target_requested": 0,
+        "successor_ontime": 32,
+        "consecutive_misses": {
+          "0": 32
+        },
+        "isolated_later_misses": 0,
+        "seeds_all_successors_ontime": 8
+      },
+      "backup_mbps": {
+        "per_seed": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "median": 0.0
+      }
+    },
+    "TwoLoss": {
+      "fault": {
+        "episodes": 32,
+        "target_missing": 0,
+        "target_ontime": 32,
+        "target_duplicate": 0,
+        "target_retransmitted": 0,
+        "target_requested": 0,
+        "successor_ontime": 32,
+        "consecutive_misses": {
+          "0": 32
+        },
+        "isolated_later_misses": 0,
+        "seeds_all_successors_ontime": 8
+      },
+      "sham": {
+        "episodes": 32,
+        "target_missing": 0,
+        "target_ontime": 32,
+        "target_duplicate": 0,
+        "target_retransmitted": 0,
+        "target_requested": 0,
+        "successor_ontime": 32,
+        "consecutive_misses": {
+          "0": 32
+        },
+        "isolated_later_misses": 0,
+        "seeds_all_successors_ontime": 8
+      },
+      "backup_mbps": {
+        "per_seed": [
+          0.448,
+          0.448,
+          0.448,
+          0.448,
+          0.448,
+          0.448,
+          0.448,
+          0.448
+        ],
+        "median": 0.448
+      }
+    }
+  }
+}

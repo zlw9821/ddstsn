@@ -1,0 +1,3 @@
+THERMAL_START temp_mC=53000 package_throttle=27497 sim_core_throttle=26281 io_core_throttle=550
+THERMAL_END temp_mC=65000 package_throttle=27497 sim_core_throttle=26281 io_core_throttle=550
+THERMAL_GATE throttle_count_unchanged -> PASS

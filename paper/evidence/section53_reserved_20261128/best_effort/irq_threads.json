@@ -1,0 +1,45 @@
+{
+  "boot_id": "6b4093f4-94a7-4e48-8797-1cec53bc3eca",
+  "threads": {
+    "105": {
+      "name": "irq/9-acpi",
+      "flags": 69238848,
+      "cpus": [
+        0
+      ],
+      "irq_effective": "0"
+    },
+    "121": {
+      "name": "irq/122-pciehp",
+      "flags": 69238848,
+      "cpus": [
+        3
+      ],
+      "irq_effective": "3"
+    },
+    "654": {
+      "name": "irq/149-mei_me",
+      "flags": 69238848,
+      "cpus": [
+        10
+      ],
+      "irq_effective": "10"
+    },
+    "655": {
+      "name": "irq/150-iwlwifi",
+      "flags": 69238848,
+      "cpus": [
+        11
+      ],
+      "irq_effective": "11"
+    },
+    "1695": {
+      "name": "irq/153-nvidia",
+      "flags": 69238848,
+      "cpus": [
+        4
+      ],
+      "irq_effective": "4"
+    }
+  }
+}

@@ -1,0 +1,420 @@
+{
+  "t": 497846004670350,
+  "arm": "burst-fix",
+  "threads": {
+    "sim": {
+      "1099955": {
+        "name": "tsn",
+        "cpus": [
+          2
+        ]
+      },
+      "1099956": {
+        "name": "tsn",
+        "cpus": [
+          3
+        ]
+      }
+    },
+    "pub": {
+      "1100019": {
+        "name": "dds_pub",
+        "cpus": [
+          4
+        ]
+      },
+      "1100039": {
+        "name": "dds.shm.wdog",
+        "cpus": [
+          4
+        ]
+      },
+      "1100040": {
+        "name": "dds.ev.0",
+        "cpus": [
+          4
+        ]
+      },
+      "1100041": {
+        "name": "dds.udp.7400",
+        "cpus": [
+          4
+        ]
+      },
+      "1100042": {
+        "name": "dds.udp.7501",
+        "cpus": [
+          4
+        ]
+      },
+      "1100045": {
+        "name": "dds.asyn.0.0",
+        "cpus": [
+          4
+        ]
+      },
+      "1100046": {
+        "name": "dds.tls.request",
+        "cpus": [
+          4
+        ]
+      },
+      "1100047": {
+        "name": "dds.asyn.0.1",
+        "cpus": [
+          4
+        ]
+      },
+      "1100048": {
+        "name": "dds.tls.replies",
+        "cpus": [
+          4
+        ]
+      },
+      "1100049": {
+        "name": "dds.ev.1",
+        "cpus": [
+          4
+        ]
+      },
+      "1100050": {
+        "name": "dds.udp.7400",
+        "cpus": [
+          4
+        ]
+      },
+      "1100051": {
+        "name": "dds.udp.7502",
+        "cpus": [
+          4
+        ]
+      },
+      "1100052": {
+        "name": "dds.asyn.1.0",
+        "cpus": [
+          4
+        ]
+      },
+      "1100053": {
+        "name": "dds.tls.request",
+        "cpus": [
+          4
+        ]
+      },
+      "1100054": {
+        "name": "dds.asyn.1.1",
+        "cpus": [
+          4
+        ]
+      },
+      "1100055": {
+        "name": "dds.tls.replies",
+        "cpus": [
+          4
+        ]
+      },
+      "1100058": {
+        "name": "dds.ev.2",
+        "cpus": [
+          4
+        ]
+      },
+      "1100059": {
+        "name": "dds.udp.7400",
+        "cpus": [
+          4
+        ]
+      },
+      "1100060": {
+        "name": "dds.udp.7503",
+        "cpus": [
+          4
+        ]
+      },
+      "1100061": {
+        "name": "dds.asyn.2.0",
+        "cpus": [
+          4
+        ]
+      },
+      "1100062": {
+        "name": "dds.tls.request",
+        "cpus": [
+          4
+        ]
+      },
+      "1100063": {
+        "name": "dds.asyn.2.1",
+        "cpus": [
+          4
+        ]
+      },
+      "1100064": {
+        "name": "dds.tls.replies",
+        "cpus": [
+          4
+        ]
+      },
+      "1100065": {
+        "name": "dds.ev.3",
+        "cpus": [
+          4
+        ]
+      },
+      "1100067": {
+        "name": "dds.udp.7400",
+        "cpus": [
+          4
+        ]
+      },
+      "1100068": {
+        "name": "dds.udp.7504",
+        "cpus": [
+          4
+        ]
+      },
+      "1100069": {
+        "name": "dds.asyn.3.0",
+        "cpus": [
+          4
+        ]
+      },
+      "1100070": {
+        "name": "dds.tls.request",
+        "cpus": [
+          4
+        ]
+      },
+      "1100071": {
+        "name": "dds.asyn.3.1",
+        "cpus": [
+          4
+        ]
+      },
+      "1100072": {
+        "name": "dds.tls.replies",
+        "cpus": [
+          4
+        ]
+      },
+      "1100073": {
+        "name": "dds_pub",
+        "cpus": [
+          4
+        ]
+      },
+      "1100074": {
+        "name": "dds_pub",
+        "cpus": [
+          4
+        ]
+      },
+      "1100075": {
+        "name": "dds_pub",
+        "cpus": [
+          4
+        ]
+      },
+      "1100076": {
+        "name": "dds_pub",
+        "cpus": [
+          4
+        ]
+      },
+      "1100077": {
+        "name": "dds_pub",
+        "cpus": [
+          4
+        ]
+      }
+    },
+    "sub": {
+      "1099969": {
+        "name": "dds_sub",
+        "cpus": [
+          5
+        ]
+      },
+      "1099970": {
+        "name": "dds.shm.wdog",
+        "cpus": [
+          5
+        ]
+      },
+      "1099971": {
+        "name": "dds.ev.0",
+        "cpus": [
+          5
+        ]
+      },
+      "1099972": {
+        "name": "dds.udp.7400",
+        "cpus": [
+          5
+        ]
+      },
+      "1099973": {
+        "name": "dds.udp.7501",
+        "cpus": [
+          5
+        ]
+      },
+      "1099974": {
+        "name": "dds.asyn.0.0",
+        "cpus": [
+          5
+        ]
+      },
+      "1099975": {
+        "name": "dds.tls.request",
+        "cpus": [
+          5
+        ]
+      },
+      "1099976": {
+        "name": "dds.asyn.0.1",
+        "cpus": [
+          5
+        ]
+      },
+      "1099977": {
+        "name": "dds.tls.replies",
+        "cpus": [
+          5
+        ]
+      },
+      "1099978": {
+        "name": "dds.ev.1",
+        "cpus": [
+          5
+        ]
+      },
+      "1099979": {
+        "name": "dds.udp.7400",
+        "cpus": [
+          5
+        ]
+      },
+      "1099980": {
+        "name": "dds.udp.7502",
+        "cpus": [
+          5
+        ]
+      },
+      "1099981": {
+        "name": "dds.asyn.1.0",
+        "cpus": [
+          5
+        ]
+      },
+      "1099982": {
+        "name": "dds.tls.request",
+        "cpus": [
+          5
+        ]
+      },
+      "1099983": {
+        "name": "dds.asyn.1.1",
+        "cpus": [
+          5
+        ]
+      },
+      "1099984": {
+        "name": "dds.tls.replies",
+        "cpus": [
+          5
+        ]
+      },
+      "1099985": {
+        "name": "dds.ev.2",
+        "cpus": [
+          5
+        ]
+      },
+      "1099986": {
+        "name": "dds.udp.7400",
+        "cpus": [
+          5
+        ]
+      },
+      "1099987": {
+        "name": "dds.udp.7503",
+        "cpus": [
+          5
+        ]
+      },
+      "1099988": {
+        "name": "dds.asyn.2.0",
+        "cpus": [
+          5
+        ]
+      },
+      "1099989": {
+        "name": "dds.tls.request",
+        "cpus": [
+          5
+        ]
+      },
+      "1099990": {
+        "name": "dds.asyn.2.1",
+        "cpus": [
+          5
+        ]
+      },
+      "1099991": {
+        "name": "dds.tls.replies",
+        "cpus": [
+          5
+        ]
+      },
+      "1099992": {
+        "name": "dds.ev.3",
+        "cpus": [
+          5
+        ]
+      },
+      "1099993": {
+        "name": "dds.udp.7400",
+        "cpus": [
+          5
+        ]
+      },
+      "1099994": {
+        "name": "dds.udp.7504",
+        "cpus": [
+          5
+        ]
+      },
+      "1099995": {
+        "name": "dds.asyn.3.0",
+        "cpus": [
+          5
+        ]
+      },
+      "1099996": {
+        "name": "dds.tls.request",
+        "cpus": [
+          5
+        ]
+      },
+      "1099997": {
+        "name": "dds.asyn.3.1",
+        "cpus": [
+          5
+        ]
+      },
+      "1099998": {
+        "name": "dds.tls.replies",
+        "cpus": [
+          5
+        ]
+      },
+      "1099999": {
+        "name": "dds_sub",
+        "cpus": [
+          5
+        ]
+      }
+    }
+  }
+}

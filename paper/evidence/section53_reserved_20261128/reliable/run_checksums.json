@@ -1,0 +1,66 @@
+{
+  "2513801_OneLoss_try2.tar.xz": {
+    "archive": "02ce2c580865f0b1812d9e2d18055303044bb135d160c62426e12b1ec29fa3ef",
+    "remote_full_result": "3df575d531508bf275be1fae6fb2db7c15be4aa6239d161459a8cecf53c4377b"
+  },
+  "2513801_TwoLoss_try1.tar.xz": {
+    "archive": "54e3e68a7ca4d32799cdc143706407dd6783147256de47a04bb6c79d3c25b2c2",
+    "remote_full_result": "ab02ffa892da39930958edb28572789207a1d381c07ce7c15cdf5e22481917da"
+  },
+  "2513802_TwoLoss_try1.tar.xz": {
+    "archive": "4ce7045790d05b2180dffe0e085cf0e075db3010de2b27d0b7d50b6e46353e3d",
+    "remote_full_result": "51329daf5c2ae2adfa70fcd72adcae6ff794f8907b5a445454db7dc9781b9ce6"
+  },
+  "2513802_OneLoss_try1.tar.xz": {
+    "archive": "6eef74739ca8c1b36281b2f6cc3d638443a5a02a2b598a2fb184dcd7fe05004e",
+    "remote_full_result": "bc02d68121c535f1f1a35cfcbe91c30ff8812432967472c7246dd3cc763a9638"
+  },
+  "2513803_TwoLoss_try1.tar.xz": {
+    "archive": "68f7285b9f6448b4ceb6898a051410c9b0cd45bb5edc4a5400a3e80450cc24cd",
+    "remote_full_result": "238515d0a65c027daae799903d94b711ea19af52268d6d07e8f1aef2d44b4ce4"
+  },
+  "2513803_OneLoss_try1.tar.xz": {
+    "archive": "78a56846ebf86b023cd0019a377006a7c57acca6d43c8c1c302ae36943ad281c",
+    "remote_full_result": "7df9e131e39d756cc340a909bd84f56dfbd87191d0436fecfab68c23b5197b81"
+  },
+  "2513804_OneLoss_try1.tar.xz": {
+    "archive": "3d32bf673ac0e135ae44dcb247f5f52fbf78c9748c9d0d487159c1e330c56a20",
+    "remote_full_result": "24951899ba507c67ce37bbc73c064ea9f37dece1f2e0619427e3ce8fa75033e3"
+  },
+  "2513804_TwoLoss_try1.tar.xz": {
+    "archive": "c57c4f1a17589702b5e5b9fa969c010963e2f61b1dea690632e39be3a66812d6",
+    "remote_full_result": "76ce9d12be0604276dee4783b99e9effd4698a280691504e73b8f228f68ea20d"
+  },
+  "2513805_OneLoss_try1.tar.xz": {
+    "archive": "90615bc019493d21b5d6887b72ba136c83030ad559e127e9d01ea2a66edc0de4",
+    "remote_full_result": "7e9342e5e6fcffa6b21e6f534a019b3d44d8890349d23df5a3e28008eb476935"
+  },
+  "2513805_TwoLoss_try1.tar.xz": {
+    "archive": "645b73ec9d0c267fc6a42af1e3106ef4f755b4ddc05c64f7c57b0b30a366c1b3",
+    "remote_full_result": "d05b6473107f24eb5132b0c3328e3ecd9c0eda6b84c2f2f79971616a70c94cc9"
+  },
+  "2513806_TwoLoss_try1.tar.xz": {
+    "archive": "18a70231b4e4746d5e587f67ad5f58bc9c739cbac6d4d5b75b0594905a8f54fb",
+    "remote_full_result": "66f9ec07479b4f85c18320ddc203718ba763a58194296a5afd0e0702f94c4609"
+  },
+  "2513806_OneLoss_try2.tar.xz": {
+    "archive": "ce236f6ef2f97dee8e35d4bc8fdd46e362d6bb5bf0acdc44c799a66a51612cb9",
+    "remote_full_result": "736cbec204b360f4c2727fc02e3f606117407be3987c26fe9c48560bdb357e9d"
+  },
+  "2513807_TwoLoss_try1.tar.xz": {
+    "archive": "108a75db0daeeddb7e39f88e511f0712b534861095c688cb48c63721a1cc3025",
+    "remote_full_result": "0857a87300e393fbfc5eeb608cb9613a8748cb118e65edb5f03b3369ce489578"
+  },
+  "2513807_OneLoss_try1.tar.xz": {
+    "archive": "b4981fbf5b9588a45198c4e214aee39d52a7fe54c5b65dcc3339fe42b73a3435",
+    "remote_full_result": "db025d3fa3b942141d7dee9e356e84096acbff38519c43772e01310c963df30f"
+  },
+  "2513808_OneLoss_try1.tar.xz": {
+    "archive": "165467c2b1bcf02ae1a6eb93684edeba2d637dcb178e0f80ecc174a0447173b7",
+    "remote_full_result": "924e23b81a47da9d62016e61dd10297629bad4f46c997e572b57c29292f96fd3"
+  },
+  "2513808_TwoLoss_try1.tar.xz": {
+    "archive": "2acf5c56b6ae63ddb03dd6737c5f18686759167372277f3afc7abd03c72730d1",
+    "remote_full_result": "dbedcd0fe723c189dd2c1758330c78c1cd27f8d0aa886775c37e3c20c6ffcb1a"
+  }
+}

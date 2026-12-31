@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  sub.xml — Fast DDS participant profiles for DDS-over-TSN HIL subscriber
+
+  Mirrors pub.xml: one DomainParticipant per topic, each listening on a
+  dedicated multicast user-data port.
+
+  Element order matters: Fast DDS 3.x parses <rtps> as an ordered sequence, so
+  <defaultMulticastLocatorList> must precede <builtin>.
+-->
+<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+
+  <!-- ControlCmd subscriber -->
+  <participant profile_name="sub_ctrl">
+    <domainId>0</domainId>
+    <rtps>
+      <name>sub_ctrl</name>
+      <defaultMulticastLocatorList>
+        <locator><udpv4><address>239.255.0.1</address><port>7501</port></udpv4></locator>
+      </defaultMulticastLocatorList>
+      <builtin>
+        <metatrafficMulticastLocatorList>
+          <locator><udpv4><address>239.255.0.1</address><port>7400</port></udpv4></locator>
+        </metatrafficMulticastLocatorList>
+        <avoid_builtin_multicast>false</avoid_builtin_multicast>
+      </builtin>
+    </rtps>
+  </participant>
+
+  <!-- SensorData subscriber -->
+  <participant profile_name="sub_sensor">
+    <domainId>0</domainId>
+    <rtps>
+      <name>sub_sensor</name>
+      <defaultMulticastLocatorList>
+        <locator><udpv4><address>239.255.0.1</address><port>7502</port></udpv4></locator>
+      </defaultMulticastLocatorList>
+      <builtin>
+        <metatrafficMulticastLocatorList>
+          <locator><udpv4><address>239.255.0.1</address><port>7400</port></udpv4></locator>
+        </metatrafficMulticastLocatorList>
+        <avoid_builtin_multicast>false</avoid_builtin_multicast>
+      </builtin>
+    </rtps>
+  </participant>
+
+  <!-- VideoStream subscriber -->
+  <participant profile_name="sub_video">
+    <domainId>0</domainId>
+    <rtps>
+      <name>sub_video</name>
+      <defaultMulticastLocatorList>
+        <locator><udpv4><address>239.255.0.1</address><port>7503</port></udpv4></locator>
+      </defaultMulticastLocatorList>
+      <builtin>
+        <metatrafficMulticastLocatorList>
+          <locator><udpv4><address>239.255.0.1</address><port>7400</port></udpv4></locator>
+        </metatrafficMulticastLocatorList>
+        <avoid_builtin_multicast>false</avoid_builtin_multicast>
+      </builtin>
+    </rtps>
+  </participant>
+
+  <!-- DiagLog subscriber -->
+  <participant profile_name="sub_diag">
+    <domainId>0</domainId>
+    <rtps>
+      <name>sub_diag</name>
+      <defaultMulticastLocatorList>
+        <locator><udpv4><address>239.255.0.1</address><port>7504</port></udpv4></locator>
+      </defaultMulticastLocatorList>
+      <builtin>
+        <metatrafficMulticastLocatorList>
+          <locator><udpv4><address>239.255.0.1</address><port>7400</port></udpv4></locator>
+        </metatrafficMulticastLocatorList>
+        <avoid_builtin_multicast>false</avoid_builtin_multicast>
+      </builtin>
+    </rtps>
+  </participant>
+
+</profiles>

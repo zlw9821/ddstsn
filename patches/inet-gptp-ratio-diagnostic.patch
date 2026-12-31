@@ -1,0 +1,48 @@
+diff --git a/src/inet/linklayer/ieee8021as/Gptp.cc b/src/inet/linklayer/ieee8021as/Gptp.cc
+index 74346925d..dc2496e53 100644
+--- a/src/inet/linklayer/ieee8021as/Gptp.cc
++++ b/src/inet/linklayer/ieee8021as/Gptp.cc
+@@ -432,6 +432,21 @@ void Gptp::computeGmRateRatio()
+         // IEEE 802.1AS-2020 Section 10.2.11.2.1, index N is previous, 0 is last
+         clocktime_t sourceTimeDifference = sourceTime - previousSourceTime;
+         clocktime_t localTimeDifference = localTime - previousLocalTime;
++        if (sourceTimeDifference <= 0 || localTimeDifference <= 0) {
++            EV_ERROR << "[GPTP_RATIO_INVALID] kind=gm"
++                     << " module=" << getFullPath()
++                     << " sequenceId=" << syncReceiverProcess.followUp->getSequenceId()
++                     << " simTime=" << simTime()
++                     << " sourceTime=" << sourceTime
++                     << " previousSourceTime=" << previousSourceTime
++                     << " sourceTimeDifference=" << sourceTimeDifference
++                     << " localTime=" << localTime
++                     << " previousLocalTime=" << previousLocalTime
++                     << " localTimeDifference=" << localTimeDifference
++                     << " currentRateRatio=" << gmRateRatio.toDouble()
++                     << EV_ENDL;
++            throw cRuntimeError("Invalid GM rate-ratio sample: non-positive timestamp difference");
++        }
+         // TODO: we could be more accurate here by not doing the double division but directly calculating the e_q63 in the ClockTimeScale
+         gmRateRatio = ClockTimeScale::fromRatio(sourceTimeDifference, localTimeDifference);
+         ppm gmDriftRate = ppm(gmRateRatio.toPpm());
+@@ -454,6 +469,21 @@ void Gptp::computeNeighborRateRatio()
+         // IEEE 802.1AS-2020 Section 11.2.19.3.3, index N is previous, 0 is last
+         clocktime_t correctedResponderEventTimestampDifference = correctedResponderEventTimestamp - previousCorrectedResponderEventTimestamp;
+         clocktime_t pdelayRespEventIngressTimestampDifference = pdelayRespEventIngressTimestamp - previousPdelayRespEventIngressTimestamp;
++        if (correctedResponderEventTimestampDifference <= 0 || pdelayRespEventIngressTimestampDifference <= 0) {
++            EV_ERROR << "[GPTP_RATIO_INVALID] kind=neighbor"
++                     << " module=" << getFullPath()
++                     << " sequenceId=" << process.pdelayRespFollowUp->getSequenceId()
++                     << " simTime=" << simTime()
++                     << " responderTime=" << correctedResponderEventTimestamp
++                     << " previousResponderTime=" << previousCorrectedResponderEventTimestamp
++                     << " responderTimeDifference=" << correctedResponderEventTimestampDifference
++                     << " ingressTime=" << pdelayRespEventIngressTimestamp
++                     << " previousIngressTime=" << previousPdelayRespEventIngressTimestamp
++                     << " ingressTimeDifference=" << pdelayRespEventIngressTimestampDifference
++                     << " currentRateRatio=" << neighborRateRatio.toDouble()
++                     << EV_ENDL;
++            throw cRuntimeError("Invalid neighbor rate-ratio sample: non-positive timestamp difference");
++        }
+         // TODO: we could be more accurate here by not doing the double division but directly calculating the e_q63 in the ClockTimeScale
+         neighborRateRatio = ClockTimeScale::fromRatio(correctedResponderEventTimestampDifference, pdelayRespEventIngressTimestampDifference);
+         ppm neighborDriftRate = ppm(neighborRateRatio.toPpm());

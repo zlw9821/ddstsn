@@ -1,0 +1,14 @@
+// TsnData.idl — Generic payload for DDS-over-TSN HIL experiments
+//
+// All traffic classes share this single type; topics and QoS profiles
+// differentiate the flows.  The send_timestamp_ns field carries a
+// std::chrono::steady_clock nanosecond value so both publisher and
+// subscriber (running on the same host, different network namespaces)
+// can compute true E2E latency without clock synchronisation.
+
+struct TsnPayload
+{
+    unsigned long long send_timestamp_ns;   // steady_clock epoch (ns)
+    unsigned long      seq_num;             // per-topic sequence counter
+    sequence<octet>    payload;             // padding to target frame size
+};

@@ -1,0 +1,26 @@
+# ==========================================================
+# Fast DDS integration for OMNeT++ (Linux/macOS)
+# ==========================================================
+
+# Override these on the make command line if your installation layout differs.
+FASTDDS_HOME ?= /opt/fastdds
+FASTDDS_INCLUDE_DIR ?= /usr/local/include
+FASTDDS_LIB_DIR ?= $(FASTDDS_HOME)/lib
+FASTDDS_FALLBACK_LIB_DIR ?= /usr/local/lib
+MULTIARCH ?= $(shell gcc -print-multiarch 2>/dev/null)
+FASTDDS_SYSTEM_LIB_DIR ?= /usr/lib/$(MULTIARCH)
+
+# Auto-detect the installed foonathan library name so the build does not depend
+# on a single hard-coded patch version.
+FOONATHAN_LIB ?= $(firstword $(patsubst lib%,%,$(basename $(notdir $(wildcard $(FASTDDS_LIB_DIR)/libfoonathan_memory-*.so $(FASTDDS_LIB_DIR)/libfoonathan_memory.so $(FASTDDS_LIB_DIR)/libfoonathan_memory-*.dylib $(FASTDDS_FALLBACK_LIB_DIR)/libfoonathan_memory-*.so $(FASTDDS_FALLBACK_LIB_DIR)/libfoonathan_memory.so $(FASTDDS_FALLBACK_LIB_DIR)/libfoonathan_memory-*.dylib $(FASTDDS_SYSTEM_LIB_DIR)/libfoonathan_memory-*.so $(FASTDDS_SYSTEM_LIB_DIR)/libfoonathan_memory.so)))))
+ifeq ($(FOONATHAN_LIB),)
+FOONATHAN_LIB = foonathan_memory-0.7.4
+endif
+
+INCLUDES += -I$(FASTDDS_INCLUDE_DIR)
+INCLUDE_PATH += -I$(FASTDDS_INCLUDE_DIR)
+
+LIBS += -L$(FASTDDS_LIB_DIR) -L$(FASTDDS_FALLBACK_LIB_DIR) -L$(FASTDDS_SYSTEM_LIB_DIR)
+LIBS += -lfastdds -lfastcdr -l$(FOONATHAN_LIB)
+
+LDFLAGS += -Wl,-rpath,$(FASTDDS_LIB_DIR) -Wl,-rpath,$(FASTDDS_FALLBACK_LIB_DIR) -Wl,-rpath,$(FASTDDS_SYSTEM_LIB_DIR)
